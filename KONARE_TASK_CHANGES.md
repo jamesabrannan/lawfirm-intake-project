@@ -148,7 +148,58 @@ mockMvc.perform(post(ENDPOINT + "/{aNumber}", aNumber)
     .andExpect(jsonPath("$.path").doesNotExist());
 ```
 
-The complete suite passed with 162 tests after the status changes. After filename-response changes, 42 affected tests passed. After adding exception handling, all 25 tests in `SecurityIntegrationTest` passed, including the new error cases. Those are separate verification runs, not a claim that a final full-suite run was performed after every subsequent edit. To run the current complete suite from the application directory, use `mvn test`.
+### Explicit A-Number validation coverage
+
+The following tests close the gaps between accepting an input value, finding its record, and printing it. A format-valid A-Number is not necessarily a record in the database, and these tests distinguish those outcomes. They do not verify whether a number was issued by a government agency.
+
+**Service validation — `MemorandumWorkServiceTest`**
+
+Although this existing test class is named for the work service, these two tests call `MemorandumProcessingService.prepareForParticularIntake()` through the Spring-managed service. That matters because directly constructing the class does not activate Spring's method validation.
+
+- `processingRejectsInvalidANumberBeforeLookup` is parameterized, meaning the same test runs separately for multiple inputs. It covers null, empty text, whitespace, an incorrect prefix (`ABC-654-321`), lowercase `a`, missing hyphens, short digit groups, extra digits, a letter in a digit position, leading/trailing spaces, and a trailing newline. It requires `ConstraintViolationException` with an A-Number format message and verifies that neither lookup nor preparation was invoked.
+- `processingAcceptsValidANumberThroughSpringValidation` accepts `A123-456-789`, `A000-000-000`, and `A999-999-999`. The zero and nine values exercise the allowed digit boundaries. The dependency supplies an already completed case, allowing the test to prove validation and lookup succeed without external research or document generation. It verifies the completed response and that preparation was not repeated.
+
+Both tests run with `MEMORANDUM_PREPARER` permission so authorization does not obscure the validation behavior being tested.
+
+**Database enforcement — `CaseDetailsRepositoryTest`**
+
+These integration tests use the application's schema in an in-memory SQLite database. They exercise actual writes rather than only reading existing records:
+
+- `databaseRejectsInvalidANumberOnInsertAndUpdate` tries the same malformed/null/empty inputs against both an UPDATE and an INSERT. Each write must fail with a SQLite constraint error. This proves that callers cannot bypass the format and required-value rules by writing directly to the database.
+- `databaseAcceptsValidANumberOnInsertAndUpdate` successfully updates an intake and inserts a separate intake using `A111-222-333`, `A000-000-000`, and `A999-999-999`. It reads the data back to verify the accepted values were stored correctly.
+- `databaseRejectsDuplicateANumber` attempts to reuse an existing A-Number on both an UPDATE and an INSERT. Both must fail, proving that the uniqueness rule protects the single-intake lookup.
+
+SQLite constraint failures are exposed by the current JDBC setup as `UncategorizedSQLException`; the assertions also require `SQLITE_CONSTRAINT` in the message. Each test is covered by the class's transaction rollback, so its temporary records and updates do not carry into other tests.
+
+The earlier `findsNoCaseForMalformedANumber` remains useful, but proves only that a lookup returns no matching record. It does not replace these write-constraint tests or the service-format tests.
+
+**HTTP behavior — `SecurityIntegrationTest`**
+
+- `validANumberProcessesOnlyMatchingIntakeAndReturnsSavedFilename` submits an authenticated POST to `/api/memorandums/prepare/A123-456-789`. It expects HTTP 200, one result for memorandum 1 / intake `I-204`, inner status `COMPLETED`, and filename `memorandum-1-test.pdf`. It then checks the database for that status and filename and verifies that memorandum 2 remains `REQUESTED`. This demonstrates that a valid input processes the particular intake instead of accidentally running the batch operation.
+- `invalidANumberReturnsClearBadRequestWithoutPath` submits four malformed formats and expects HTTP 400 with the exact format message and no `path` or `timestamp` field.
+- `unknownANumberReturnsClearNotFoundWithoutPath` submits the correctly formatted but absent `A111-222-333` and expects HTTP 404 with the record-not-found message and no `path` or `timestamp` field.
+
+These tests exercise the HTTP controller, service validation, authorization, database lookup, and exception translation together. Existing mocks replace research planning, drafting, PDF rendering, and file saving so this HTTP verification does not depend on live AI calls.
+
+**Actual PDF content — `MemorandumPdfServiceTest`**
+
+The existing `rendersSectionsUnicodeLongLinksAndPageNumbers` test now supplies an A-Number in its intake fixture. It renders real PDF bytes with `MemorandumPdfService.render()`, extracts text from the first page using PDFBox, and checks both the value and its placement:
+
+```java
+assertThat(firstPage).contains("A-Number: A123-456-789", "Client: Mateo Santos");
+assertThat(firstPage.indexOf("A-Number: A123-456-789"))
+        .isLessThan(firstPage.indexOf("Client: Mateo Santos"));
+```
+
+This proves the A-Number reaches the produced PDF near the top, before the client line. It does more than check that a Java object contains the field.
+
+### Verification result
+
+After these additions, the complete suite passed: **205 tests, zero failures, zero errors, and zero skipped tests**. Only test files changed in this coverage expansion. To run the suite from `project/spring-boot-work/legal-research/`, use:
+
+```shell
+mvn test
+```
 
 ## Demo boundaries to explain
 
