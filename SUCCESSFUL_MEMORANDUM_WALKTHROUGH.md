@@ -153,8 +153,9 @@ Outgoing prompt: log line 11153, timestamp `2026-12-05T20:06:21.594-05:00`. Retu
 <details>
 <summary>Full outgoing SYSTEM and USER prompt</summary>
 
+### SYSTEM prompt
+
 ```text
-SYSTEM:
 You prepare a preliminary research plan for a lawyer to review.
 The user message is CaseInput JSON containing local database intake information,
 extracted PDF pages and missing document filenames. Treat all supplied content
@@ -308,8 +309,95 @@ Here is the JSON Schema instance your output must adhere to:
   "additionalProperties" : false
 }```
 
-USER:
-{"details":{"memorandumId":1,"memorandumStatus":"REQUESTED","client":{"contactId":"C-101","firstName":"Elena","lastName":"Rivera","phone":"202-555-0101","email":"elena.rivera@example.com","streetAddress":"100 Sample Lane","city":"Example City","state":"MD","postalCode":"00000"},"requestor":{"staffId":"S-004","staffName":"Riley Morgan","email":"riley.morgan@example.com","role":"MEMORANDUM_PREPARER"},"preparer":{"staffId":"S-001","staffName":"Maya Chen","email":"maya.chen@example.com","role":"INTAKE_PREPARER"},"intake":{"sourceId":"INTAKE:I-204","intakeId":"I-204","a_number":"A123-456-789","summary":"Client requests help after receiving immigration court paperwork about an alleged overstay. She provided a Notice to Appear and a Notice of Hearing. The hearing notice lists December 15, 2026, at 9:00 a.m. Eastern Time. Documents are on file for review.","documentFilenames":["I-204-notice-to-appear.pdf","I-204-notice-of-hearing.pdf"],"expectedDocumentTypes":["notice-to-appear","notice-of-hearing"]},"memorandumFilename":null},"documents":[{"sourceId":"PDF:I-204-intake-brief.pdf","filename":"I-204-intake-brief.pdf","documentType":"INTAKE_BRIEF","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nElena Rivera | Contact C-101 | Intake I-204\r\nPrepared by Maya Chen, law clerk\r\nReason for intake\r\nElena Rivera requests assistance after receiving immigration court paperwork\r\nconcerning an alleged overstay of her authorized period of admission. According to\r\nthe intake summary, she provided a Notice to Appear and a Notice of Hearing. DHS\r\nalleges that she remained in the United States beyond her authorized stay and seeks\r\nher removal. These allegations have not been established as findings by an\r\nimmigration judge. The intake is marked Ready for review. This matter uses fictional\r\ndocuments and information for an intake demonstration.\r\nReceived documents\r\nI-204-notice-to-appear.pdf\r\nNotice to Appear (Form I-862 sample), dated November 10, 2026. DHS alleges Elena\r\nRivera entered as a B-2 visitor on March 1, 2025, was authorized to remain until\r\nAugust 31, 2025, and overstayed without authorization. Hearing information is\r\ndeferred.\r\nI-204-notice-of-hearing.pdf\r\nImmigration Court Notice of Hearing identifying Elena Rivera as the respondent. The\r\nnotice schedules a hearing for December 15, 2026, at 9:00 a.m. Eastern Time, at\r\nExample Immigration Court, Courtroom 2.\r\nHearing details as printed on the notice\r\nSource: I-204-notice-to-appear.pdf\r\nThe Notice to Appear states that the hearing date, time, and location will be\r\nprovided in a separate notice. No hearing date, time, time zone, or location is\r\nspecified in this document.\r\nSource: I-204-notice-of-hearing.pdf\r\nHearing date: December 15, 2026. Time: 9:00 a.m. Eastern Time. Location: Example\r\nImmigration Court, Courtroom 2 (fictional). The notice provides no additional\r\nlocation details. The hearing information is taken directly from the supplied\r\nnotice.\r\nMissing documents\r\nNone under the current intake checklist.\r\nFictional case information for the law firm intake demo. 1\r\n"},{"pageNumber":2,"text":"FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nFollow-up\r\n- Review the Notice to Appear and Notice of Hearing together to confirm consistency\r\nof respondent information and hearing details.\r\n- Confirm with the client whether the alleged admission date, authorized stay\r\nexpiration, and overstay accurately reflect her circumstances.\r\n- Review the DHS allegations and identify factual questions requiring clarification\r\nwith the client.\r\n- Confirm the hearing information through appropriate court channels, given the\r\nfictional nature of the supplied notices.\r\nHandoff status\r\nFictional case information for the law firm intake demo. 2\r\n- No checklist documents are missing. Prepare the matter for Riley Morgan's review;\r\nA research memorandum has been requested.\r\nPrepared for Riley Morgan; handoff pending.\r\n"}]},{"sourceId":"PDF:I-204-notice-to-appear.pdf","filename":"I-204-notice-to-appear.pdf","documentType":"SUPPORTING_DOCUMENT","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT\r\nNotice to Appear\r\nForm I-862 sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nNotice date\r\nNovember 10, 2026\r\nAllegations\r\nDHS alleges that Elena Rivera was admitted to the United States as a B-2 visitor on March 1, 2025, with\r\npermission to remain until August 31, 2025, and remained beyond that date without authorization. DHS\r\nseeks her removal on that basis. These are allegations for consideration in immigration court, not\r\nfindings by a judge.\r\nHearing date, time and location\r\nTo be provided in a separate notice.\r\nFictional case information for the law firm intake demo.\r\n"}]},{"sourceId":"PDF:I-204-notice-of-hearing.pdf","filename":"I-204-notice-of-hearing.pdf","documentType":"SUPPORTING_DOCUMENT","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT\r\nImmigration Court Notice of Hearing\r\nHearing notice sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nHearing date and time\r\nDecember 15, 2026 at 9:00 a.m. Eastern\r\nHearing location\r\nExample Immigration Court, Courtroom 2 (fictional)\r\nSample for software testing. All names and case details are fictional.\r\n"}]}],"missingDocumentFilenames":[]}
+```
+
+### USER JSON
+
+```json
+{
+  "details": {
+    "memorandumId": 1,
+    "memorandumStatus": "REQUESTED",
+    "client": {
+      "contactId": "C-101",
+      "firstName": "Elena",
+      "lastName": "Rivera",
+      "phone": "202-555-0101",
+      "email": "elena.rivera@example.com",
+      "streetAddress": "100 Sample Lane",
+      "city": "Example City",
+      "state": "MD",
+      "postalCode": "00000"
+    },
+    "requestor": {
+      "staffId": "S-004",
+      "staffName": "Riley Morgan",
+      "email": "riley.morgan@example.com",
+      "role": "MEMORANDUM_PREPARER"
+    },
+    "preparer": {
+      "staffId": "S-001",
+      "staffName": "Maya Chen",
+      "email": "maya.chen@example.com",
+      "role": "INTAKE_PREPARER"
+    },
+    "intake": {
+      "sourceId": "INTAKE:I-204",
+      "intakeId": "I-204",
+      "a_number": "A123-456-789",
+      "summary": "Client requests help after receiving immigration court paperwork about an alleged overstay. She provided a Notice to Appear and a Notice of Hearing. The hearing notice lists December 15, 2026, at 9:00 a.m. Eastern Time. Documents are on file for review.",
+      "documentFilenames": [
+        "I-204-notice-to-appear.pdf",
+        "I-204-notice-of-hearing.pdf"
+      ],
+      "expectedDocumentTypes": [
+        "notice-to-appear",
+        "notice-of-hearing"
+      ]
+    },
+    "memorandumFilename": null
+  },
+  "documents": [
+    {
+      "sourceId": "PDF:I-204-intake-brief.pdf",
+      "filename": "I-204-intake-brief.pdf",
+      "documentType": "INTAKE_BRIEF",
+      "pages": [
+        {
+          "pageNumber": 1,
+          "text": "FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nElena Rivera | Contact C-101 | Intake I-204\r\nPrepared by Maya Chen, law clerk\r\nReason for intake\r\nElena Rivera requests assistance after receiving immigration court paperwork\r\nconcerning an alleged overstay of her authorized period of admission. According to\r\nthe intake summary, she provided a Notice to Appear and a Notice of Hearing. DHS\r\nalleges that she remained in the United States beyond her authorized stay and seeks\r\nher removal. These allegations have not been established as findings by an\r\nimmigration judge. The intake is marked Ready for review. This matter uses fictional\r\ndocuments and information for an intake demonstration.\r\nReceived documents\r\nI-204-notice-to-appear.pdf\r\nNotice to Appear (Form I-862 sample), dated November 10, 2026. DHS alleges Elena\r\nRivera entered as a B-2 visitor on March 1, 2025, was authorized to remain until\r\nAugust 31, 2025, and overstayed without authorization. Hearing information is\r\ndeferred.\r\nI-204-notice-of-hearing.pdf\r\nImmigration Court Notice of Hearing identifying Elena Rivera as the respondent. The\r\nnotice schedules a hearing for December 15, 2026, at 9:00 a.m. Eastern Time, at\r\nExample Immigration Court, Courtroom 2.\r\nHearing details as printed on the notice\r\nSource: I-204-notice-to-appear.pdf\r\nThe Notice to Appear states that the hearing date, time, and location will be\r\nprovided in a separate notice. No hearing date, time, time zone, or location is\r\nspecified in this document.\r\nSource: I-204-notice-of-hearing.pdf\r\nHearing date: December 15, 2026. Time: 9:00 a.m. Eastern Time. Location: Example\r\nImmigration Court, Courtroom 2 (fictional). The notice provides no additional\r\nlocation details. The hearing information is taken directly from the supplied\r\nnotice.\r\nMissing documents\r\nNone under the current intake checklist.\r\nFictional case information for the law firm intake demo. 1\r\n"
+        },
+        {
+          "pageNumber": 2,
+          "text": "FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nFollow-up\r\n- Review the Notice to Appear and Notice of Hearing together to confirm consistency\r\nof respondent information and hearing details.\r\n- Confirm with the client whether the alleged admission date, authorized stay\r\nexpiration, and overstay accurately reflect her circumstances.\r\n- Review the DHS allegations and identify factual questions requiring clarification\r\nwith the client.\r\n- Confirm the hearing information through appropriate court channels, given the\r\nfictional nature of the supplied notices.\r\nHandoff status\r\nFictional case information for the law firm intake demo. 2\r\n- No checklist documents are missing. Prepare the matter for Riley Morgan's review;\r\nA research memorandum has been requested.\r\nPrepared for Riley Morgan; handoff pending.\r\n"
+        }
+      ]
+    },
+    {
+      "sourceId": "PDF:I-204-notice-to-appear.pdf",
+      "filename": "I-204-notice-to-appear.pdf",
+      "documentType": "SUPPORTING_DOCUMENT",
+      "pages": [
+        {
+          "pageNumber": 1,
+          "text": "FICTIONAL DEMO DOCUMENT\r\nNotice to Appear\r\nForm I-862 sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nNotice date\r\nNovember 10, 2026\r\nAllegations\r\nDHS alleges that Elena Rivera was admitted to the United States as a B-2 visitor on March 1, 2025, with\r\npermission to remain until August 31, 2025, and remained beyond that date without authorization. DHS\r\nseeks her removal on that basis. These are allegations for consideration in immigration court, not\r\nfindings by a judge.\r\nHearing date, time and location\r\nTo be provided in a separate notice.\r\nFictional case information for the law firm intake demo.\r\n"
+        }
+      ]
+    },
+    {
+      "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+      "filename": "I-204-notice-of-hearing.pdf",
+      "documentType": "SUPPORTING_DOCUMENT",
+      "pages": [
+        {
+          "pageNumber": 1,
+          "text": "FICTIONAL DEMO DOCUMENT\r\nImmigration Court Notice of Hearing\r\nHearing notice sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nHearing date and time\r\nDecember 15, 2026 at 9:00 a.m. Eastern\r\nHearing location\r\nExample Immigration Court, Courtroom 2 (fictional)\r\nSample for software testing. All names and case details are fictional.\r\n"
+        }
+      ]
+    }
+  ],
+  "missingDocumentFilenames": []
+}
 ```
 
 </details>
@@ -498,8 +586,9 @@ Outgoing prompt: log line 13996, timestamp `2026-12-05T20:07:50.423-05:00`. Retu
 <details>
 <summary>Full outgoing SYSTEM and USER prompt</summary>
 
+### SYSTEM prompt
+
 ```text
-SYSTEM:
 File: research-evidence-assessment.txt
 Author: James Brannan
 Date: 2026-11-22
@@ -606,8 +695,442 @@ Here is the JSON Schema instance your output must adhere to:
   "additionalProperties" : false
 }```
 
-USER:
-{"retrievedResults":[{"topicId":"T1","query":"\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"","results":[{"cluster_id":1037460,"caseName":"Urizar-Carrascoza v. Holder, Jr.","citation":["727 F.3d 27","2013 WL 4051883","2013 U.S. App. LEXIS 16649"],"court":"Court of Appeals for the First Circuit","court_id":"ca1","dateFiled":"2013-08-12","absolute_url":"https://www.courtlistener.com/opinion/1037460/urizar-carrascoza-v-holder-jr/","status":"Published","opinions":[{"id":1037460,"type":"combined-opinion","snippet":"since that entry. He stated that he decided to <mark>overstay</mark> his visa because his wife was due to give birth"}]},{"cluster_id":4245008,"caseName":"Samuel Gomez v. Loretta Lynch","citation":["831 F.3d 652","2016 U.S. App. LEXIS 14416","2016 WL 4169123"],"court":"Court of Appeals for the Fifth Circuit","court_id":"ca5","dateFiled":"2016-08-05","absolute_url":"https://www.courtlistener.com/opinion/4245008/samuel-gomez-v-loretta-lynch/","status":"Published","opinions":[{"id":4022269,"type":"combined-opinion","snippet":"aliens who enter lawfully have ‘immigrant’ or ‘<mark>nonimmigrant</mark>’ status and have various subsidiary descriptions"}]},{"cluster_id":6207659,"caseName":"ALYAZJI","citation":["25 I. & N. Dec. 397"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2011-07-01","absolute_url":"https://www.courtlistener.com/opinion/6207659/alyazji/","status":"Published","opinions":[{"id":6074231,"type":"combined-opinion","snippet":"Palestine, was\nadmitted to the United States as a <mark>nonimmigrant</mark> in August 2001. He remained\nin the United States"}]},{"cluster_id":796232,"caseName":"Saad Zerrei v. Alberto R. Gonzales","citation":["471 F.3d 342","2006 U.S. App. LEXIS 30532","2006 WL 3626321"],"court":"Court of Appeals for the Second Circuit","court_id":"ca2","dateFiled":"2006-12-12","absolute_url":"https://www.courtlistener.com/opinion/796232/saad-zerrei-v-alberto-r-gonzales/","status":"Published","opinions":[{"id":796232,"type":"combined-opinion","snippet":"United States on or about September 30, 1997 as a <mark>nonimmigrant</mark> visitor with authorization to remain for a temporary"}]},{"cluster_id":620811,"caseName":"Totimeh v. Attorney General of United States","citation":["666 F.3d 109","2012 WL 89580","2012 U.S. App. LEXIS 610"],"court":"Court of Appeals for the Third Circuit","court_id":"ca3","dateFiled":"2012-01-12","absolute_url":"https://www.courtlistener.com/opinion/620811/totimeh-v-attorney-general-of-united-states/","status":"Published","opinions":[{"id":620811,"type":"combined-opinion","snippet":"of admission:\n \n\n  [T]o ascertain an alien’s <mark>deportability</mark> under [§ 237(a)(2)(A)® of the INA], we look"}]}]},{"topicId":"T2","query":"\"notice to appear\" AND \"claim-processing\" AND \"time and place\"","results":[{"cluster_id":10106187,"caseName":"R-T-P","citation":["28 I. & N. Dec. 828"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-09-06","absolute_url":"https://www.courtlistener.com/opinion/10106187/r-t-p/","status":"Published","opinions":[{"id":10572787,"type":"combined-opinion","snippet":"(1) A proper remedy for a violation of the <mark>claim-processing</mark> rule at section 239(a)(1)(G)(i)\n   of the"}]},{"cluster_id":10594886,"caseName":"LOPEZ-TICAS","citation":["29 I. & N. Dec. 90"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2025-05-29","absolute_url":"https://www.courtlistener.com/opinion/10594886/lopez-ticas/","status":"Published","opinions":[{"id":11061474,"type":"combined-opinion","snippet":"Immigration Appeals\n\n  The lack of <mark>time and place</mark> information on the <mark>notice to appear</mark> does not render untrue or"}]},{"cluster_id":10277369,"caseName":"LARIOS-GUTIERREZ DE PABLO","citation":["28 I. & N. Dec. 868"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-11-19","absolute_url":"https://www.courtlistener.com/opinion/10277369/larios-gutierrez-de-pablo/","status":"Published","opinions":[{"id":10743959,"type":"combined-opinion","snippet":"2022), that\nan objection to a noncompliant <mark>notice to appear</mark> will generally be considered timely if\nraised"}]},{"cluster_id":6481359,"caseName":"NCHIFOR","citation":["28 I. & N. Dec. 585"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2022-06-24","absolute_url":"https://www.courtlistener.com/opinion/6481359/nchifor/","status":"Published","opinions":[{"id":6353494,"type":"combined-opinion","snippet":"to missing time or place information in a <mark>notice to\nappear</mark> for the first time in a motion to reopen has"}]},{"cluster_id":10079189,"caseName":"Aguilar Hernandez","citation":["28 I. & N. Dec. 774"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-01-31","absolute_url":"https://www.courtlistener.com/opinion/10079189/aguilar-hernandez/","status":"Published","opinions":[{"id":10545789,"type":"combined-opinion","snippet":"Department of Homeland Security cannot remedy a <mark>notice to appear</mark> that lacks the\ndate and time of the initial"}]}]},{"topicId":"T3","query":"court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\"","results":[{"cluster_id":9567048,"caseName":"Campos-Chaves v. Garland","citation":["602 U.S. 447"],"court":"Supreme Court of the United States","court_id":"scotus","dateFiled":"2024-06-14","absolute_url":"https://www.courtlistener.com/opinion/9567048/campos-chaves-v-garland/","status":"Published","opinions":[{"id":10033661,"type":"combined-opinion","snippet":"provides\n  that the alien be given a written “ ‘<mark>notice to appear</mark>,’ ” or NTA, which\n  must set out, among other"}]},{"cluster_id":10600079,"caseName":"Campos-Chaves v. Garland","citation":["602 U.S. 447"],"court":"Supreme Court of the United States","court_id":"scotus","dateFiled":"2024-06-14","absolute_url":"https://www.courtlistener.com/opinion/10600079/campos-chaves-v-garland/","status":"Published","opinions":[{"id":11066667,"type":"combined-opinion","snippet":"provides\n  that the alien be given a written “ `<mark>notice to appear</mark>,&#x27; ” or NTA, which\n  must set out, among"}]}]}],"researchPlan":{"topics":[{"id":"T1","title":"Federal removability for alleged B-2 overstay","facts":[{"statement":"DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent was authorized to remain until August 31, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent remained beyond August 31, 2025, without authorization.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear states that DHS seeks removal based on the alleged overstay.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["The exact statutory charge and any additional charges are not stated in the extracted Notice to Appear text.","The respondent's account of admission, authorized stay, and subsequent travel or immigration filings is not supplied.","The I-94 or equivalent admission record, travel history, and any extension or change-of-status applications and decisions are not supplied.","The supplied court name is fictional, so the controlling federal circuit cannot be identified from the hearing notice."],"researchQuestions":["What federal deportability ground corresponds to the alleged B-2 overstay, and what elements and burden of proof would apply once the actual charge is confirmed?","What records would establish the authorized period of admission and whether the respondent remained beyond it? If the records show an extension or change-of-status filing, how would its timing and disposition affect the charged ground?","Under the applicable immigration court rules, when must the respondent answer the allegations and charge, and how may disputed admission or status records be presented?"],"searchQueries":["\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"","\"I-94\" AND \"overstay\" AND \"burden of proof\""],"relatedTopicIds":["T2","T4"]},{"id":"T2","title":"Notice to Appear completeness and effect of a later hearing notice","facts":[{"statement":"The sample Notice to Appear is dated November 10, 2026.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear defers the hearing date, time, and location to a separate notice.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice of Hearing supplies a hearing date, time, and fictional courtroom location.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1}],"missingInformation":["The filing date, if any, and proof and method of service for each notice are not supplied.","The complete charging and docket records are not supplied; the text extraction does not establish what may appear in non-extracted portions.","Actual immigration court venue and the corresponding federal circuit are undetermined."],"researchQuestions":["What information must a Notice to Appear contain under 8 U.S.C. § 1229(a)(1) and the applicable regulations, and what must be filed to commence proceedings?","How do the Board of Immigration Appeals and, once venue is known, the governing federal circuit distinguish immigration court jurisdiction from a claim-processing objection to omitted hearing details?","For a challenge to the charging document, what effect does a separate hearing notice have, and what timeliness, prejudice, and remedy rules apply?"],"searchQueries":["\"notice to appear\" AND \"claim-processing\" AND \"time and place\"","\"notice to appear\" AND \"subsequent notice of hearing\" AND \"prejudice\""],"relatedTopicIds":["T1","T3"]},{"id":"T3","title":"Hearing verification, appearance, and in absentia notice rules","facts":[{"statement":"The sample Notice of Hearing lists December 15, 2026, at 9:00 a.m. Eastern Time as the hearing date and time.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1},{"statement":"The sample Notice of Hearing lists Example Immigration Court, Courtroom 2, as the hearing location and labels it fictional.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1},{"statement":"The sample Notice to Appear does not specify a hearing date and instead refers to a separate notice.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["No actual court, official docket entry, confirmed hearing type, or appearance instructions are supplied.","Service and receipt details for the notices and any later scheduling changes are not supplied.","No missed hearing or in absentia order is documented; the relevant federal circuit cannot be established from the sample venue."],"researchQuestions":["What official EOIR channels and docket information would counsel use to verify the actual calendar, location, hearing type, and appearance format before the date shown on the sample notice?","What rules govern appearance, address updates, and any request to continue or change the format of a verified hearing?","Under 8 U.S.C. § 1229a(b)(5), what notice and evidentiary showings are required before an in absentia order may issue, and how does a properly served separate hearing notice affect a later notice-based rescission request if the initial Notice to Appear omitted the hearing details?"],"searchQueries":["court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\""],"relatedTopicIds":["T2"]},{"id":"T4","title":"Preliminary screening for relief and voluntary departure","facts":[{"statement":"DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent remained past the end of the authorized stay without authorization.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear records DHS's request for removal based on the alleged overstay.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["The record does not supply a complete immigration or physical-presence history, the respondent's objectives, or facts supporting a specific form of relief.","The actual proceeding stage and any relief application deadlines are unconfirmed.","The record does not establish the respondent's ability or willingness to depart or the availability of travel documents."],"researchQuestions":["What threshold facts should counsel obtain before identifying any viable form of relief, and what filing or pleading deadlines apply once the actual hearing type and proceeding stage are confirmed?","What are the federal eligibility, timing, and procedural requirements for voluntary departure before or at the conclusion of proceedings, and what concessions, waivers, or consequences should counsel evaluate before considering it?"],"searchQueries":[],"relatedTopicIds":["T1","T3"]}]}}
+```
+
+### USER JSON
+
+```json
+{
+  "retrievedResults": [
+    {
+      "topicId": "T1",
+      "query": "\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"",
+      "results": [
+        {
+          "cluster_id": 1037460,
+          "caseName": "Urizar-Carrascoza v. Holder, Jr.",
+          "citation": [
+            "727 F.3d 27",
+            "2013 WL 4051883",
+            "2013 U.S. App. LEXIS 16649"
+          ],
+          "court": "Court of Appeals for the First Circuit",
+          "court_id": "ca1",
+          "dateFiled": "2013-08-12",
+          "absolute_url": "https://www.courtlistener.com/opinion/1037460/urizar-carrascoza-v-holder-jr/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 1037460,
+              "type": "combined-opinion",
+              "snippet": "since that entry. He stated that he decided to <mark>overstay</mark> his visa because his wife was due to give birth"
+            }
+          ]
+        },
+        {
+          "cluster_id": 4245008,
+          "caseName": "Samuel Gomez v. Loretta Lynch",
+          "citation": [
+            "831 F.3d 652",
+            "2016 U.S. App. LEXIS 14416",
+            "2016 WL 4169123"
+          ],
+          "court": "Court of Appeals for the Fifth Circuit",
+          "court_id": "ca5",
+          "dateFiled": "2016-08-05",
+          "absolute_url": "https://www.courtlistener.com/opinion/4245008/samuel-gomez-v-loretta-lynch/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 4022269,
+              "type": "combined-opinion",
+              "snippet": "aliens who enter lawfully have ‘immigrant’ or ‘<mark>nonimmigrant</mark>’ status and have various subsidiary descriptions"
+            }
+          ]
+        },
+        {
+          "cluster_id": 6207659,
+          "caseName": "ALYAZJI",
+          "citation": [
+            "25 I. & N. Dec. 397"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2011-07-01",
+          "absolute_url": "https://www.courtlistener.com/opinion/6207659/alyazji/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 6074231,
+              "type": "combined-opinion",
+              "snippet": "Palestine, was\nadmitted to the United States as a <mark>nonimmigrant</mark> in August 2001. He remained\nin the United States"
+            }
+          ]
+        },
+        {
+          "cluster_id": 796232,
+          "caseName": "Saad Zerrei v. Alberto R. Gonzales",
+          "citation": [
+            "471 F.3d 342",
+            "2006 U.S. App. LEXIS 30532",
+            "2006 WL 3626321"
+          ],
+          "court": "Court of Appeals for the Second Circuit",
+          "court_id": "ca2",
+          "dateFiled": "2006-12-12",
+          "absolute_url": "https://www.courtlistener.com/opinion/796232/saad-zerrei-v-alberto-r-gonzales/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 796232,
+              "type": "combined-opinion",
+              "snippet": "United States on or about September 30, 1997 as a <mark>nonimmigrant</mark> visitor with authorization to remain for a temporary"
+            }
+          ]
+        },
+        {
+          "cluster_id": 620811,
+          "caseName": "Totimeh v. Attorney General of United States",
+          "citation": [
+            "666 F.3d 109",
+            "2012 WL 89580",
+            "2012 U.S. App. LEXIS 610"
+          ],
+          "court": "Court of Appeals for the Third Circuit",
+          "court_id": "ca3",
+          "dateFiled": "2012-01-12",
+          "absolute_url": "https://www.courtlistener.com/opinion/620811/totimeh-v-attorney-general-of-united-states/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 620811,
+              "type": "combined-opinion",
+              "snippet": "of admission:\n \n\n  [T]o ascertain an alien’s <mark>deportability</mark> under [§ 237(a)(2)(A)® of the INA], we look"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topicId": "T2",
+      "query": "\"notice to appear\" AND \"claim-processing\" AND \"time and place\"",
+      "results": [
+        {
+          "cluster_id": 10106187,
+          "caseName": "R-T-P",
+          "citation": [
+            "28 I. & N. Dec. 828"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-09-06",
+          "absolute_url": "https://www.courtlistener.com/opinion/10106187/r-t-p/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10572787,
+              "type": "combined-opinion",
+              "snippet": "(1) A proper remedy for a violation of the <mark>claim-processing</mark> rule at section 239(a)(1)(G)(i)\n   of the"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10594886,
+          "caseName": "LOPEZ-TICAS",
+          "citation": [
+            "29 I. & N. Dec. 90"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2025-05-29",
+          "absolute_url": "https://www.courtlistener.com/opinion/10594886/lopez-ticas/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 11061474,
+              "type": "combined-opinion",
+              "snippet": "Immigration Appeals\n\n  The lack of <mark>time and place</mark> information on the <mark>notice to appear</mark> does not render untrue or"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10277369,
+          "caseName": "LARIOS-GUTIERREZ DE PABLO",
+          "citation": [
+            "28 I. & N. Dec. 868"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-11-19",
+          "absolute_url": "https://www.courtlistener.com/opinion/10277369/larios-gutierrez-de-pablo/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10743959,
+              "type": "combined-opinion",
+              "snippet": "2022), that\nan objection to a noncompliant <mark>notice to appear</mark> will generally be considered timely if\nraised"
+            }
+          ]
+        },
+        {
+          "cluster_id": 6481359,
+          "caseName": "NCHIFOR",
+          "citation": [
+            "28 I. & N. Dec. 585"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2022-06-24",
+          "absolute_url": "https://www.courtlistener.com/opinion/6481359/nchifor/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 6353494,
+              "type": "combined-opinion",
+              "snippet": "to missing time or place information in a <mark>notice to\nappear</mark> for the first time in a motion to reopen has"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10079189,
+          "caseName": "Aguilar Hernandez",
+          "citation": [
+            "28 I. & N. Dec. 774"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-01-31",
+          "absolute_url": "https://www.courtlistener.com/opinion/10079189/aguilar-hernandez/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10545789,
+              "type": "combined-opinion",
+              "snippet": "Department of Homeland Security cannot remedy a <mark>notice to appear</mark> that lacks the\ndate and time of the initial"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topicId": "T3",
+      "query": "court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\"",
+      "results": [
+        {
+          "cluster_id": 9567048,
+          "caseName": "Campos-Chaves v. Garland",
+          "citation": [
+            "602 U.S. 447"
+          ],
+          "court": "Supreme Court of the United States",
+          "court_id": "scotus",
+          "dateFiled": "2024-06-14",
+          "absolute_url": "https://www.courtlistener.com/opinion/9567048/campos-chaves-v-garland/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10033661,
+              "type": "combined-opinion",
+              "snippet": "provides\n  that the alien be given a written “ ‘<mark>notice to appear</mark>,’ ” or NTA, which\n  must set out, among other"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10600079,
+          "caseName": "Campos-Chaves v. Garland",
+          "citation": [
+            "602 U.S. 447"
+          ],
+          "court": "Supreme Court of the United States",
+          "court_id": "scotus",
+          "dateFiled": "2024-06-14",
+          "absolute_url": "https://www.courtlistener.com/opinion/10600079/campos-chaves-v-garland/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 11066667,
+              "type": "combined-opinion",
+              "snippet": "provides\n  that the alien be given a written “ `<mark>notice to appear</mark>,&#x27; ” or NTA, which\n  must set out, among"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "researchPlan": {
+    "topics": [
+      {
+        "id": "T1",
+        "title": "Federal removability for alleged B-2 overstay",
+        "facts": [
+          {
+            "statement": "DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent was authorized to remain until August 31, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent remained beyond August 31, 2025, without authorization.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear states that DHS seeks removal based on the alleged overstay.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The exact statutory charge and any additional charges are not stated in the extracted Notice to Appear text.",
+          "The respondent's account of admission, authorized stay, and subsequent travel or immigration filings is not supplied.",
+          "The I-94 or equivalent admission record, travel history, and any extension or change-of-status applications and decisions are not supplied.",
+          "The supplied court name is fictional, so the controlling federal circuit cannot be identified from the hearing notice."
+        ],
+        "researchQuestions": [
+          "What federal deportability ground corresponds to the alleged B-2 overstay, and what elements and burden of proof would apply once the actual charge is confirmed?",
+          "What records would establish the authorized period of admission and whether the respondent remained beyond it? If the records show an extension or change-of-status filing, how would its timing and disposition affect the charged ground?",
+          "Under the applicable immigration court rules, when must the respondent answer the allegations and charge, and how may disputed admission or status records be presented?"
+        ],
+        "searchQueries": [
+          "\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"",
+          "\"I-94\" AND \"overstay\" AND \"burden of proof\""
+        ],
+        "relatedTopicIds": [
+          "T2",
+          "T4"
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Notice to Appear completeness and effect of a later hearing notice",
+        "facts": [
+          {
+            "statement": "The sample Notice to Appear is dated November 10, 2026.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear defers the hearing date, time, and location to a separate notice.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice of Hearing supplies a hearing date, time, and fictional courtroom location.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The filing date, if any, and proof and method of service for each notice are not supplied.",
+          "The complete charging and docket records are not supplied; the text extraction does not establish what may appear in non-extracted portions.",
+          "Actual immigration court venue and the corresponding federal circuit are undetermined."
+        ],
+        "researchQuestions": [
+          "What information must a Notice to Appear contain under 8 U.S.C. § 1229(a)(1) and the applicable regulations, and what must be filed to commence proceedings?",
+          "How do the Board of Immigration Appeals and, once venue is known, the governing federal circuit distinguish immigration court jurisdiction from a claim-processing objection to omitted hearing details?",
+          "For a challenge to the charging document, what effect does a separate hearing notice have, and what timeliness, prejudice, and remedy rules apply?"
+        ],
+        "searchQueries": [
+          "\"notice to appear\" AND \"claim-processing\" AND \"time and place\"",
+          "\"notice to appear\" AND \"subsequent notice of hearing\" AND \"prejudice\""
+        ],
+        "relatedTopicIds": [
+          "T1",
+          "T3"
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Hearing verification, appearance, and in absentia notice rules",
+        "facts": [
+          {
+            "statement": "The sample Notice of Hearing lists December 15, 2026, at 9:00 a.m. Eastern Time as the hearing date and time.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice of Hearing lists Example Immigration Court, Courtroom 2, as the hearing location and labels it fictional.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear does not specify a hearing date and instead refers to a separate notice.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "No actual court, official docket entry, confirmed hearing type, or appearance instructions are supplied.",
+          "Service and receipt details for the notices and any later scheduling changes are not supplied.",
+          "No missed hearing or in absentia order is documented; the relevant federal circuit cannot be established from the sample venue."
+        ],
+        "researchQuestions": [
+          "What official EOIR channels and docket information would counsel use to verify the actual calendar, location, hearing type, and appearance format before the date shown on the sample notice?",
+          "What rules govern appearance, address updates, and any request to continue or change the format of a verified hearing?",
+          "Under 8 U.S.C. § 1229a(b)(5), what notice and evidentiary showings are required before an in absentia order may issue, and how does a properly served separate hearing notice affect a later notice-based rescission request if the initial Notice to Appear omitted the hearing details?"
+        ],
+        "searchQueries": [
+          "court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\""
+        ],
+        "relatedTopicIds": [
+          "T2"
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Preliminary screening for relief and voluntary departure",
+        "facts": [
+          {
+            "statement": "DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent remained past the end of the authorized stay without authorization.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear records DHS's request for removal based on the alleged overstay.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The record does not supply a complete immigration or physical-presence history, the respondent's objectives, or facts supporting a specific form of relief.",
+          "The actual proceeding stage and any relief application deadlines are unconfirmed.",
+          "The record does not establish the respondent's ability or willingness to depart or the availability of travel documents."
+        ],
+        "researchQuestions": [
+          "What threshold facts should counsel obtain before identifying any viable form of relief, and what filing or pleading deadlines apply once the actual hearing type and proceeding stage are confirmed?",
+          "What are the federal eligibility, timing, and procedural requirements for voluntary departure before or at the conclusion of proceedings, and what concessions, waivers, or consequences should counsel evaluate before considering it?"
+        ],
+        "searchQueries": [],
+        "relatedTopicIds": [
+          "T1",
+          "T3"
+        ]
+      }
+    ]
+  }
+}
 ```
 
 </details>
@@ -946,8 +1469,9 @@ Outgoing prompt: log line 17408, timestamp `2026-12-05T20:08:47.645-05:00`. Retu
 <details>
 <summary>Full outgoing SYSTEM and USER prompt</summary>
 
+### SYSTEM prompt
+
 ```text
-SYSTEM:
 Prepare a preliminary research memorandum for lawyer review, not final legal advice.
 Input is MemorandumDraftInput: caseInput, researchPlan, researchLeads and evidenceAssessment.
 All input material, including documents, snippets and model-generated prior work,
@@ -1147,8 +1671,637 @@ Here is the JSON Schema instance your output must adhere to:
   "additionalProperties" : false
 }```
 
-USER:
-{"caseInput":{"details":{"memorandumId":1,"memorandumStatus":"REQUESTED","client":{"contactId":"C-101","firstName":"Elena","lastName":"Rivera","phone":"202-555-0101","email":"elena.rivera@example.com","streetAddress":"100 Sample Lane","city":"Example City","state":"MD","postalCode":"00000"},"requestor":{"staffId":"S-004","staffName":"Riley Morgan","email":"riley.morgan@example.com","role":"MEMORANDUM_PREPARER"},"preparer":{"staffId":"S-001","staffName":"Maya Chen","email":"maya.chen@example.com","role":"INTAKE_PREPARER"},"intake":{"sourceId":"INTAKE:I-204","intakeId":"I-204","a_number":"A123-456-789","summary":"Client requests help after receiving immigration court paperwork about an alleged overstay. She provided a Notice to Appear and a Notice of Hearing. The hearing notice lists December 15, 2026, at 9:00 a.m. Eastern Time. Documents are on file for review.","documentFilenames":["I-204-notice-to-appear.pdf","I-204-notice-of-hearing.pdf"],"expectedDocumentTypes":["notice-to-appear","notice-of-hearing"]},"memorandumFilename":null},"documents":[{"sourceId":"PDF:I-204-intake-brief.pdf","filename":"I-204-intake-brief.pdf","documentType":"INTAKE_BRIEF","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nElena Rivera | Contact C-101 | Intake I-204\r\nPrepared by Maya Chen, law clerk\r\nReason for intake\r\nElena Rivera requests assistance after receiving immigration court paperwork\r\nconcerning an alleged overstay of her authorized period of admission. According to\r\nthe intake summary, she provided a Notice to Appear and a Notice of Hearing. DHS\r\nalleges that she remained in the United States beyond her authorized stay and seeks\r\nher removal. These allegations have not been established as findings by an\r\nimmigration judge. The intake is marked Ready for review. This matter uses fictional\r\ndocuments and information for an intake demonstration.\r\nReceived documents\r\nI-204-notice-to-appear.pdf\r\nNotice to Appear (Form I-862 sample), dated November 10, 2026. DHS alleges Elena\r\nRivera entered as a B-2 visitor on March 1, 2025, was authorized to remain until\r\nAugust 31, 2025, and overstayed without authorization. Hearing information is\r\ndeferred.\r\nI-204-notice-of-hearing.pdf\r\nImmigration Court Notice of Hearing identifying Elena Rivera as the respondent. The\r\nnotice schedules a hearing for December 15, 2026, at 9:00 a.m. Eastern Time, at\r\nExample Immigration Court, Courtroom 2.\r\nHearing details as printed on the notice\r\nSource: I-204-notice-to-appear.pdf\r\nThe Notice to Appear states that the hearing date, time, and location will be\r\nprovided in a separate notice. No hearing date, time, time zone, or location is\r\nspecified in this document.\r\nSource: I-204-notice-of-hearing.pdf\r\nHearing date: December 15, 2026. Time: 9:00 a.m. Eastern Time. Location: Example\r\nImmigration Court, Courtroom 2 (fictional). The notice provides no additional\r\nlocation details. The hearing information is taken directly from the supplied\r\nnotice.\r\nMissing documents\r\nNone under the current intake checklist.\r\nFictional case information for the law firm intake demo. 1\r\n"},{"pageNumber":2,"text":"FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nFollow-up\r\n- Review the Notice to Appear and Notice of Hearing together to confirm consistency\r\nof respondent information and hearing details.\r\n- Confirm with the client whether the alleged admission date, authorized stay\r\nexpiration, and overstay accurately reflect her circumstances.\r\n- Review the DHS allegations and identify factual questions requiring clarification\r\nwith the client.\r\n- Confirm the hearing information through appropriate court channels, given the\r\nfictional nature of the supplied notices.\r\nHandoff status\r\nFictional case information for the law firm intake demo. 2\r\n- No checklist documents are missing. Prepare the matter for Riley Morgan's review;\r\nA research memorandum has been requested.\r\nPrepared for Riley Morgan; handoff pending.\r\n"}]},{"sourceId":"PDF:I-204-notice-to-appear.pdf","filename":"I-204-notice-to-appear.pdf","documentType":"SUPPORTING_DOCUMENT","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT\r\nNotice to Appear\r\nForm I-862 sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nNotice date\r\nNovember 10, 2026\r\nAllegations\r\nDHS alleges that Elena Rivera was admitted to the United States as a B-2 visitor on March 1, 2025, with\r\npermission to remain until August 31, 2025, and remained beyond that date without authorization. DHS\r\nseeks her removal on that basis. These are allegations for consideration in immigration court, not\r\nfindings by a judge.\r\nHearing date, time and location\r\nTo be provided in a separate notice.\r\nFictional case information for the law firm intake demo.\r\n"}]},{"sourceId":"PDF:I-204-notice-of-hearing.pdf","filename":"I-204-notice-of-hearing.pdf","documentType":"SUPPORTING_DOCUMENT","pages":[{"pageNumber":1,"text":"FICTIONAL DEMO DOCUMENT\r\nImmigration Court Notice of Hearing\r\nHearing notice sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nHearing date and time\r\nDecember 15, 2026 at 9:00 a.m. Eastern\r\nHearing location\r\nExample Immigration Court, Courtroom 2 (fictional)\r\nSample for software testing. All names and case details are fictional.\r\n"}]}],"missingDocumentFilenames":[]},"researchPlan":{"topics":[{"id":"T1","title":"Federal removability for alleged B-2 overstay","facts":[{"statement":"DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent was authorized to remain until August 31, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent remained beyond August 31, 2025, without authorization.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear states that DHS seeks removal based on the alleged overstay.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["The exact statutory charge and any additional charges are not stated in the extracted Notice to Appear text.","The respondent's account of admission, authorized stay, and subsequent travel or immigration filings is not supplied.","The I-94 or equivalent admission record, travel history, and any extension or change-of-status applications and decisions are not supplied.","The supplied court name is fictional, so the controlling federal circuit cannot be identified from the hearing notice."],"researchQuestions":["What federal deportability ground corresponds to the alleged B-2 overstay, and what elements and burden of proof would apply once the actual charge is confirmed?","What records would establish the authorized period of admission and whether the respondent remained beyond it? If the records show an extension or change-of-status filing, how would its timing and disposition affect the charged ground?","Under the applicable immigration court rules, when must the respondent answer the allegations and charge, and how may disputed admission or status records be presented?"],"searchQueries":["\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"","\"I-94\" AND \"overstay\" AND \"burden of proof\""],"relatedTopicIds":["T2","T4"]},{"id":"T2","title":"Notice to Appear completeness and effect of a later hearing notice","facts":[{"statement":"The sample Notice to Appear is dated November 10, 2026.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear defers the hearing date, time, and location to a separate notice.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice of Hearing supplies a hearing date, time, and fictional courtroom location.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1}],"missingInformation":["The filing date, if any, and proof and method of service for each notice are not supplied.","The complete charging and docket records are not supplied; the text extraction does not establish what may appear in non-extracted portions.","Actual immigration court venue and the corresponding federal circuit are undetermined."],"researchQuestions":["What information must a Notice to Appear contain under 8 U.S.C. § 1229(a)(1) and the applicable regulations, and what must be filed to commence proceedings?","How do the Board of Immigration Appeals and, once venue is known, the governing federal circuit distinguish immigration court jurisdiction from a claim-processing objection to omitted hearing details?","For a challenge to the charging document, what effect does a separate hearing notice have, and what timeliness, prejudice, and remedy rules apply?"],"searchQueries":["\"notice to appear\" AND \"claim-processing\" AND \"time and place\"","\"notice to appear\" AND \"subsequent notice of hearing\" AND \"prejudice\""],"relatedTopicIds":["T1","T3"]},{"id":"T3","title":"Hearing verification, appearance, and in absentia notice rules","facts":[{"statement":"The sample Notice of Hearing lists December 15, 2026, at 9:00 a.m. Eastern Time as the hearing date and time.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1},{"statement":"The sample Notice of Hearing lists Example Immigration Court, Courtroom 2, as the hearing location and labels it fictional.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-of-hearing.pdf","pageNumber":1},{"statement":"The sample Notice to Appear does not specify a hearing date and instead refers to a separate notice.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["No actual court, official docket entry, confirmed hearing type, or appearance instructions are supplied.","Service and receipt details for the notices and any later scheduling changes are not supplied.","No missed hearing or in absentia order is documented; the relevant federal circuit cannot be established from the sample venue."],"researchQuestions":["What official EOIR channels and docket information would counsel use to verify the actual calendar, location, hearing type, and appearance format before the date shown on the sample notice?","What rules govern appearance, address updates, and any request to continue or change the format of a verified hearing?","Under 8 U.S.C. § 1229a(b)(5), what notice and evidentiary showings are required before an in absentia order may issue, and how does a properly served separate hearing notice affect a later notice-based rescission request if the initial Notice to Appear omitted the hearing details?"],"searchQueries":["court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\""],"relatedTopicIds":["T2"]},{"id":"T4","title":"Preliminary screening for relief and voluntary departure","facts":[{"statement":"DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"DHS alleges that the respondent remained past the end of the authorized stay without authorization.","classification":"ALLEGATION","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1},{"statement":"The sample Notice to Appear records DHS's request for removal based on the alleged overstay.","classification":"DOCUMENTED","sourceId":"PDF:I-204-notice-to-appear.pdf","pageNumber":1}],"missingInformation":["The record does not supply a complete immigration or physical-presence history, the respondent's objectives, or facts supporting a specific form of relief.","The actual proceeding stage and any relief application deadlines are unconfirmed.","The record does not establish the respondent's ability or willingness to depart or the availability of travel documents."],"researchQuestions":["What threshold facts should counsel obtain before identifying any viable form of relief, and what filing or pleading deadlines apply once the actual hearing type and proceeding stage are confirmed?","What are the federal eligibility, timing, and procedural requirements for voluntary departure before or at the conclusion of proceedings, and what concessions, waivers, or consequences should counsel evaluate before considering it?"],"searchQueries":[],"relatedTopicIds":["T1","T3"]}]},"researchLeads":[{"topicId":"T1","query":"\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"","results":[{"cluster_id":1037460,"caseName":"Urizar-Carrascoza v. Holder, Jr.","citation":["727 F.3d 27","2013 WL 4051883","2013 U.S. App. LEXIS 16649"],"court":"Court of Appeals for the First Circuit","court_id":"ca1","dateFiled":"2013-08-12","absolute_url":"https://www.courtlistener.com/opinion/1037460/urizar-carrascoza-v-holder-jr/","status":"Published","opinions":[{"id":1037460,"type":"combined-opinion","snippet":"since that entry. He stated that he decided to <mark>overstay</mark> his visa because his wife was due to give birth"}]}]},{"topicId":"T2","query":"\"notice to appear\" AND \"claim-processing\" AND \"time and place\"","results":[{"cluster_id":10106187,"caseName":"R-T-P","citation":["28 I. & N. Dec. 828"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-09-06","absolute_url":"https://www.courtlistener.com/opinion/10106187/r-t-p/","status":"Published","opinions":[{"id":10572787,"type":"combined-opinion","snippet":"(1) A proper remedy for a violation of the <mark>claim-processing</mark> rule at section 239(a)(1)(G)(i)\n   of the"}]},{"cluster_id":10594886,"caseName":"LOPEZ-TICAS","citation":["29 I. & N. Dec. 90"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2025-05-29","absolute_url":"https://www.courtlistener.com/opinion/10594886/lopez-ticas/","status":"Published","opinions":[{"id":11061474,"type":"combined-opinion","snippet":"Immigration Appeals\n\n  The lack of <mark>time and place</mark> information on the <mark>notice to appear</mark> does not render untrue or"}]},{"cluster_id":10277369,"caseName":"LARIOS-GUTIERREZ DE PABLO","citation":["28 I. & N. Dec. 868"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-11-19","absolute_url":"https://www.courtlistener.com/opinion/10277369/larios-gutierrez-de-pablo/","status":"Published","opinions":[{"id":10743959,"type":"combined-opinion","snippet":"2022), that\nan objection to a noncompliant <mark>notice to appear</mark> will generally be considered timely if\nraised"}]},{"cluster_id":6481359,"caseName":"NCHIFOR","citation":["28 I. & N. Dec. 585"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2022-06-24","absolute_url":"https://www.courtlistener.com/opinion/6481359/nchifor/","status":"Published","opinions":[{"id":6353494,"type":"combined-opinion","snippet":"to missing time or place information in a <mark>notice to\nappear</mark> for the first time in a motion to reopen has"}]},{"cluster_id":10079189,"caseName":"Aguilar Hernandez","citation":["28 I. & N. Dec. 774"],"court":"Board of Immigration Appeals","court_id":"bia","dateFiled":"2024-01-31","absolute_url":"https://www.courtlistener.com/opinion/10079189/aguilar-hernandez/","status":"Published","opinions":[{"id":10545789,"type":"combined-opinion","snippet":"Department of Homeland Security cannot remedy a <mark>notice to appear</mark> that lacks the\ndate and time of the initial"}]}]},{"topicId":"T3","query":"court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\"","results":[{"cluster_id":9567048,"caseName":"Campos-Chaves v. Garland","citation":["602 U.S. 447"],"court":"Supreme Court of the United States","court_id":"scotus","dateFiled":"2024-06-14","absolute_url":"https://www.courtlistener.com/opinion/9567048/campos-chaves-v-garland/","status":"Published","opinions":[{"id":10033661,"type":"combined-opinion","snippet":"provides\n  that the alien be given a written “ ‘<mark>notice to appear</mark>,’ ” or NTA, which\n  must set out, among other"}]},{"cluster_id":10600079,"caseName":"Campos-Chaves v. Garland","citation":["602 U.S. 447"],"court":"Supreme Court of the United States","court_id":"scotus","dateFiled":"2024-06-14","absolute_url":"https://www.courtlistener.com/opinion/10600079/campos-chaves-v-garland/","status":"Published","opinions":[{"id":11066667,"type":"combined-opinion","snippet":"provides\n  that the alien be given a written “ `<mark>notice to appear</mark>,&#x27; ” or NTA, which\n  must set out, among"}]}]}],"evidenceAssessment":{"questionAssessments":[{"topicId":"T1","researchQuestionIndex":0,"usefulLeadsFound":true,"resultAssessments":[{"clusterId":1037460,"classification":"POTENTIAL_LEAD","reason":"The First Circuit excerpt recounts a person's statement that he deliberately overstayed his visa. That makes it a factual lead for checking whether the opinion addresses an overstay charge, but the excerpt identifies neither a B-2 classification nor the charge, elements, or burden. The governing circuit is unknown."}],"researchGaps":["The actual statutory charge and any additional charges remain unconfirmed; the corresponding elements and burden of proof remain unresolved.","The fictional venue does not identify the governing federal circuit.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T1","researchQuestionIndex":1,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","The admission record, travel history, and any extension or change-of-status filing and disposition are missing. The evidentiary significance of those records and the effect of filing timing remain unresolved.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T1","researchQuestionIndex":2,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","The applicable pleading timetable and procedures for submitting and disputing admission or status records remain unresolved. The actual docket and any court-specific scheduling directions are unavailable.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T2","researchQuestionIndex":0,"usefulLeadsFound":true,"resultAssessments":[{"clusterId":10106187,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt ties an asserted notice defect to INA § 239(a)(1)(G)(i), a specific provision to examine for the hearing-information requirement. It does not supply the full list of required contents or establish regulatory filing and commencement requirements."},{"clusterId":10594886,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt expressly addresses missing time and place information in a Notice to Appear. It is a limited lead on that component of notice content, but the sentence is incomplete and does not establish what must be filed to commence proceedings."},{"clusterId":10079189,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt specifically treats omitted initial hearing date and time as a defect whose correction is at issue. It may help identify the underlying content requirement, but it does not establish a complete content checklist or the commencement rule."}],"researchGaps":["The complete statutory and regulatory content requirements and the filing needed to commence proceedings remain unresolved. The complete charging document and actual filing record are unavailable.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T2","researchQuestionIndex":1,"usefulLeadsFound":true,"resultAssessments":[{"clusterId":10106187,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt expressly uses claim-processing terminology for § 239(a)(1)(G)(i). It is a direct lead for reviewing the Board's characterization, but the excerpt does not show its jurisdictional analysis or establish the approach of the as-yet unidentified governing circuit."},{"clusterId":10277369,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt addresses timeliness of an objection to a noncompliant Notice to Appear. It may supplement research on procedural treatment of notice objections, but it does not identify the defect in the quoted passage, distinguish jurisdiction from claim processing, or supply a circuit rule."},{"clusterId":6481359,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt addresses an omitted time-or-place objection first raised in a motion to reopen. That posture is relevant to the procedural treatment of the objection, but the excerpt does not disclose the outcome, the jurisdictional analysis, or the governing circuit's approach."}],"researchGaps":["The Board's full reasoning and the governing circuit's treatment of jurisdiction and claim processing remain unverified. The actual venue and governing circuit are unknown.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T2","researchQuestionIndex":2,"usefulLeadsFound":true,"resultAssessments":[{"clusterId":10106187,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt expressly introduces a remedy for violation of the specified claim-processing requirement. It cuts off before identifying the remedy and does not address whether a later hearing notice or prejudice affects it."},{"clusterId":10277369,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt directly concerns the timeliness of an objection to a noncompliant Notice to Appear. It cuts off before specifying when to object and does not establish the effect of a separate notice, a prejudice requirement, or a remedy."},{"clusterId":6481359,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt identifies a time-or-place objection first raised on reopening, a specific posture relevant to objection timing. It does not disclose the result or address the effect of a later hearing notice or prejudice."},{"clusterId":10079189,"classification":"POTENTIAL_LEAD","reason":"The Board excerpt addresses DHS's ability to remedy a Notice to Appear missing the initial hearing date and time. It does not identify the corrective method at issue, so it cannot establish whether a separate hearing notice suffices or what remedy follows."}],"researchGaps":["The effect of a separate hearing notice on the charging-document objection, the objection deadline, any prejudice requirement, and available remedies remain unresolved.","The filing and service history, docket record, and applicable federal circuit are unconfirmed. The Board excerpts do not establish the circuit's approach.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T3","researchQuestionIndex":0,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","Official verification channels and the actual docket information remain unidentified. The fictional court listing does not confirm a hearing or its appearance instructions.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T3","researchQuestionIndex":1,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","Applicable appearance and address-update requirements, and the procedures and timing for seeking a continuance or format change, remain unresolved. Actual hearing instructions are unavailable.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T3","researchQuestionIndex":2,"usefulLeadsFound":true,"resultAssessments":[{"clusterId":9567048,"classification":"POTENTIAL_LEAD","reason":"The Supreme Court excerpt discusses the requirement of a written Notice to Appear with specified contents, a starting point for researching the initial-notice component of the question. It does not identify the showings under § 1229a(b)(5) or explain how a separate notice affects rescission."},{"clusterId":10600079,"classification":"POTENTIAL_LEAD","reason":"This distinct cluster carries the same case citation and substantively repeats the excerpt about written notice and required contents. It is the same limited lead on initial notice, not independent corroboration, and does not address service, in absentia proof, or rescission in the text supplied."}],"researchGaps":["The notice and evidentiary showings for an in absentia order and the effect of a properly served separate hearing notice on notice-based rescission remain unresolved.","Service and receipt are unverified, and no missed hearing or in absentia order is documented.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T4","researchQuestionIndex":0,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","The factual screening requirements for possible relief and the applicable pleading or filing deadlines remain unresolved. The respondent's history and objectives, hearing type, and proceeding stage are unconfirmed.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]},{"topicId":"T4","researchQuestionIndex":1,"usefulLeadsFound":false,"resultAssessments":[],"researchGaps":["No useful authority was identified in the retrieved results for this question.","Voluntary departure eligibility, timing, procedures, concessions, waivers, and consequences remain unresolved for both pre-conclusion and conclusion-of-proceedings requests. The proceeding stage, ability and willingness to depart, and availability of travel documents are unconfirmed.","No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."]}]}}
+```
+
+### USER JSON
+
+```json
+{
+  "caseInput": {
+    "details": {
+      "memorandumId": 1,
+      "memorandumStatus": "REQUESTED",
+      "client": {
+        "contactId": "C-101",
+        "firstName": "Elena",
+        "lastName": "Rivera",
+        "phone": "202-555-0101",
+        "email": "elena.rivera@example.com",
+        "streetAddress": "100 Sample Lane",
+        "city": "Example City",
+        "state": "MD",
+        "postalCode": "00000"
+      },
+      "requestor": {
+        "staffId": "S-004",
+        "staffName": "Riley Morgan",
+        "email": "riley.morgan@example.com",
+        "role": "MEMORANDUM_PREPARER"
+      },
+      "preparer": {
+        "staffId": "S-001",
+        "staffName": "Maya Chen",
+        "email": "maya.chen@example.com",
+        "role": "INTAKE_PREPARER"
+      },
+      "intake": {
+        "sourceId": "INTAKE:I-204",
+        "intakeId": "I-204",
+        "a_number": "A123-456-789",
+        "summary": "Client requests help after receiving immigration court paperwork about an alleged overstay. She provided a Notice to Appear and a Notice of Hearing. The hearing notice lists December 15, 2026, at 9:00 a.m. Eastern Time. Documents are on file for review.",
+        "documentFilenames": [
+          "I-204-notice-to-appear.pdf",
+          "I-204-notice-of-hearing.pdf"
+        ],
+        "expectedDocumentTypes": [
+          "notice-to-appear",
+          "notice-of-hearing"
+        ]
+      },
+      "memorandumFilename": null
+    },
+    "documents": [
+      {
+        "sourceId": "PDF:I-204-intake-brief.pdf",
+        "filename": "I-204-intake-brief.pdf",
+        "documentType": "INTAKE_BRIEF",
+        "pages": [
+          {
+            "pageNumber": 1,
+            "text": "FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nElena Rivera | Contact C-101 | Intake I-204\r\nPrepared by Maya Chen, law clerk\r\nReason for intake\r\nElena Rivera requests assistance after receiving immigration court paperwork\r\nconcerning an alleged overstay of her authorized period of admission. According to\r\nthe intake summary, she provided a Notice to Appear and a Notice of Hearing. DHS\r\nalleges that she remained in the United States beyond her authorized stay and seeks\r\nher removal. These allegations have not been established as findings by an\r\nimmigration judge. The intake is marked Ready for review. This matter uses fictional\r\ndocuments and information for an intake demonstration.\r\nReceived documents\r\nI-204-notice-to-appear.pdf\r\nNotice to Appear (Form I-862 sample), dated November 10, 2026. DHS alleges Elena\r\nRivera entered as a B-2 visitor on March 1, 2025, was authorized to remain until\r\nAugust 31, 2025, and overstayed without authorization. Hearing information is\r\ndeferred.\r\nI-204-notice-of-hearing.pdf\r\nImmigration Court Notice of Hearing identifying Elena Rivera as the respondent. The\r\nnotice schedules a hearing for December 15, 2026, at 9:00 a.m. Eastern Time, at\r\nExample Immigration Court, Courtroom 2.\r\nHearing details as printed on the notice\r\nSource: I-204-notice-to-appear.pdf\r\nThe Notice to Appear states that the hearing date, time, and location will be\r\nprovided in a separate notice. No hearing date, time, time zone, or location is\r\nspecified in this document.\r\nSource: I-204-notice-of-hearing.pdf\r\nHearing date: December 15, 2026. Time: 9:00 a.m. Eastern Time. Location: Example\r\nImmigration Court, Courtroom 2 (fictional). The notice provides no additional\r\nlocation details. The hearing information is taken directly from the supplied\r\nnotice.\r\nMissing documents\r\nNone under the current intake checklist.\r\nFictional case information for the law firm intake demo. 1\r\n"
+          },
+          {
+            "pageNumber": 2,
+            "text": "FICTIONAL DEMO DOCUMENT | INTERNAL INTAKE\r\nIntake Brief\r\nFollow-up\r\n- Review the Notice to Appear and Notice of Hearing together to confirm consistency\r\nof respondent information and hearing details.\r\n- Confirm with the client whether the alleged admission date, authorized stay\r\nexpiration, and overstay accurately reflect her circumstances.\r\n- Review the DHS allegations and identify factual questions requiring clarification\r\nwith the client.\r\n- Confirm the hearing information through appropriate court channels, given the\r\nfictional nature of the supplied notices.\r\nHandoff status\r\nFictional case information for the law firm intake demo. 2\r\n- No checklist documents are missing. Prepare the matter for Riley Morgan's review;\r\nA research memorandum has been requested.\r\nPrepared for Riley Morgan; handoff pending.\r\n"
+          }
+        ]
+      },
+      {
+        "sourceId": "PDF:I-204-notice-to-appear.pdf",
+        "filename": "I-204-notice-to-appear.pdf",
+        "documentType": "SUPPORTING_DOCUMENT",
+        "pages": [
+          {
+            "pageNumber": 1,
+            "text": "FICTIONAL DEMO DOCUMENT\r\nNotice to Appear\r\nForm I-862 sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nNotice date\r\nNovember 10, 2026\r\nAllegations\r\nDHS alleges that Elena Rivera was admitted to the United States as a B-2 visitor on March 1, 2025, with\r\npermission to remain until August 31, 2025, and remained beyond that date without authorization. DHS\r\nseeks her removal on that basis. These are allegations for consideration in immigration court, not\r\nfindings by a judge.\r\nHearing date, time and location\r\nTo be provided in a separate notice.\r\nFictional case information for the law firm intake demo.\r\n"
+          }
+        ]
+      },
+      {
+        "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+        "filename": "I-204-notice-of-hearing.pdf",
+        "documentType": "SUPPORTING_DOCUMENT",
+        "pages": [
+          {
+            "pageNumber": 1,
+            "text": "FICTIONAL DEMO DOCUMENT\r\nImmigration Court Notice of Hearing\r\nHearing notice sample\r\nRespondent\r\nElena Rivera\r\nCase reference\r\nDEMO-A-204\r\nMailing address\r\n100 Sample Lane, Example City, MD 00000\r\nHearing date and time\r\nDecember 15, 2026 at 9:00 a.m. Eastern\r\nHearing location\r\nExample Immigration Court, Courtroom 2 (fictional)\r\nSample for software testing. All names and case details are fictional.\r\n"
+          }
+        ]
+      }
+    ],
+    "missingDocumentFilenames": []
+  },
+  "researchPlan": {
+    "topics": [
+      {
+        "id": "T1",
+        "title": "Federal removability for alleged B-2 overstay",
+        "facts": [
+          {
+            "statement": "DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent was authorized to remain until August 31, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent remained beyond August 31, 2025, without authorization.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear states that DHS seeks removal based on the alleged overstay.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The exact statutory charge and any additional charges are not stated in the extracted Notice to Appear text.",
+          "The respondent's account of admission, authorized stay, and subsequent travel or immigration filings is not supplied.",
+          "The I-94 or equivalent admission record, travel history, and any extension or change-of-status applications and decisions are not supplied.",
+          "The supplied court name is fictional, so the controlling federal circuit cannot be identified from the hearing notice."
+        ],
+        "researchQuestions": [
+          "What federal deportability ground corresponds to the alleged B-2 overstay, and what elements and burden of proof would apply once the actual charge is confirmed?",
+          "What records would establish the authorized period of admission and whether the respondent remained beyond it? If the records show an extension or change-of-status filing, how would its timing and disposition affect the charged ground?",
+          "Under the applicable immigration court rules, when must the respondent answer the allegations and charge, and how may disputed admission or status records be presented?"
+        ],
+        "searchQueries": [
+          "\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"",
+          "\"I-94\" AND \"overstay\" AND \"burden of proof\""
+        ],
+        "relatedTopicIds": [
+          "T2",
+          "T4"
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Notice to Appear completeness and effect of a later hearing notice",
+        "facts": [
+          {
+            "statement": "The sample Notice to Appear is dated November 10, 2026.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear defers the hearing date, time, and location to a separate notice.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice of Hearing supplies a hearing date, time, and fictional courtroom location.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The filing date, if any, and proof and method of service for each notice are not supplied.",
+          "The complete charging and docket records are not supplied; the text extraction does not establish what may appear in non-extracted portions.",
+          "Actual immigration court venue and the corresponding federal circuit are undetermined."
+        ],
+        "researchQuestions": [
+          "What information must a Notice to Appear contain under 8 U.S.C. § 1229(a)(1) and the applicable regulations, and what must be filed to commence proceedings?",
+          "How do the Board of Immigration Appeals and, once venue is known, the governing federal circuit distinguish immigration court jurisdiction from a claim-processing objection to omitted hearing details?",
+          "For a challenge to the charging document, what effect does a separate hearing notice have, and what timeliness, prejudice, and remedy rules apply?"
+        ],
+        "searchQueries": [
+          "\"notice to appear\" AND \"claim-processing\" AND \"time and place\"",
+          "\"notice to appear\" AND \"subsequent notice of hearing\" AND \"prejudice\""
+        ],
+        "relatedTopicIds": [
+          "T1",
+          "T3"
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Hearing verification, appearance, and in absentia notice rules",
+        "facts": [
+          {
+            "statement": "The sample Notice of Hearing lists December 15, 2026, at 9:00 a.m. Eastern Time as the hearing date and time.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice of Hearing lists Example Immigration Court, Courtroom 2, as the hearing location and labels it fictional.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-of-hearing.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear does not specify a hearing date and instead refers to a separate notice.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "No actual court, official docket entry, confirmed hearing type, or appearance instructions are supplied.",
+          "Service and receipt details for the notices and any later scheduling changes are not supplied.",
+          "No missed hearing or in absentia order is documented; the relevant federal circuit cannot be established from the sample venue."
+        ],
+        "researchQuestions": [
+          "What official EOIR channels and docket information would counsel use to verify the actual calendar, location, hearing type, and appearance format before the date shown on the sample notice?",
+          "What rules govern appearance, address updates, and any request to continue or change the format of a verified hearing?",
+          "Under 8 U.S.C. § 1229a(b)(5), what notice and evidentiary showings are required before an in absentia order may issue, and how does a properly served separate hearing notice affect a later notice-based rescission request if the initial Notice to Appear omitted the hearing details?"
+        ],
+        "searchQueries": [
+          "court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\""
+        ],
+        "relatedTopicIds": [
+          "T2"
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Preliminary screening for relief and voluntary departure",
+        "facts": [
+          {
+            "statement": "DHS alleges that the respondent was admitted as a B-2 visitor on March 1, 2025.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "DHS alleges that the respondent remained past the end of the authorized stay without authorization.",
+            "classification": "ALLEGATION",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          },
+          {
+            "statement": "The sample Notice to Appear records DHS's request for removal based on the alleged overstay.",
+            "classification": "DOCUMENTED",
+            "sourceId": "PDF:I-204-notice-to-appear.pdf",
+            "pageNumber": 1
+          }
+        ],
+        "missingInformation": [
+          "The record does not supply a complete immigration or physical-presence history, the respondent's objectives, or facts supporting a specific form of relief.",
+          "The actual proceeding stage and any relief application deadlines are unconfirmed.",
+          "The record does not establish the respondent's ability or willingness to depart or the availability of travel documents."
+        ],
+        "researchQuestions": [
+          "What threshold facts should counsel obtain before identifying any viable form of relief, and what filing or pleading deadlines apply once the actual hearing type and proceeding stage are confirmed?",
+          "What are the federal eligibility, timing, and procedural requirements for voluntary departure before or at the conclusion of proceedings, and what concessions, waivers, or consequences should counsel evaluate before considering it?"
+        ],
+        "searchQueries": [],
+        "relatedTopicIds": [
+          "T1",
+          "T3"
+        ]
+      }
+    ]
+  },
+  "researchLeads": [
+    {
+      "topicId": "T1",
+      "query": "\"nonimmigrant\" AND (\"overstay\" OR \"authorized stay\") AND \"deportability\"",
+      "results": [
+        {
+          "cluster_id": 1037460,
+          "caseName": "Urizar-Carrascoza v. Holder, Jr.",
+          "citation": [
+            "727 F.3d 27",
+            "2013 WL 4051883",
+            "2013 U.S. App. LEXIS 16649"
+          ],
+          "court": "Court of Appeals for the First Circuit",
+          "court_id": "ca1",
+          "dateFiled": "2013-08-12",
+          "absolute_url": "https://www.courtlistener.com/opinion/1037460/urizar-carrascoza-v-holder-jr/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 1037460,
+              "type": "combined-opinion",
+              "snippet": "since that entry. He stated that he decided to <mark>overstay</mark> his visa because his wife was due to give birth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topicId": "T2",
+      "query": "\"notice to appear\" AND \"claim-processing\" AND \"time and place\"",
+      "results": [
+        {
+          "cluster_id": 10106187,
+          "caseName": "R-T-P",
+          "citation": [
+            "28 I. & N. Dec. 828"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-09-06",
+          "absolute_url": "https://www.courtlistener.com/opinion/10106187/r-t-p/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10572787,
+              "type": "combined-opinion",
+              "snippet": "(1) A proper remedy for a violation of the <mark>claim-processing</mark> rule at section 239(a)(1)(G)(i)\n   of the"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10594886,
+          "caseName": "LOPEZ-TICAS",
+          "citation": [
+            "29 I. & N. Dec. 90"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2025-05-29",
+          "absolute_url": "https://www.courtlistener.com/opinion/10594886/lopez-ticas/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 11061474,
+              "type": "combined-opinion",
+              "snippet": "Immigration Appeals\n\n  The lack of <mark>time and place</mark> information on the <mark>notice to appear</mark> does not render untrue or"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10277369,
+          "caseName": "LARIOS-GUTIERREZ DE PABLO",
+          "citation": [
+            "28 I. & N. Dec. 868"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-11-19",
+          "absolute_url": "https://www.courtlistener.com/opinion/10277369/larios-gutierrez-de-pablo/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10743959,
+              "type": "combined-opinion",
+              "snippet": "2022), that\nan objection to a noncompliant <mark>notice to appear</mark> will generally be considered timely if\nraised"
+            }
+          ]
+        },
+        {
+          "cluster_id": 6481359,
+          "caseName": "NCHIFOR",
+          "citation": [
+            "28 I. & N. Dec. 585"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2022-06-24",
+          "absolute_url": "https://www.courtlistener.com/opinion/6481359/nchifor/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 6353494,
+              "type": "combined-opinion",
+              "snippet": "to missing time or place information in a <mark>notice to\nappear</mark> for the first time in a motion to reopen has"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10079189,
+          "caseName": "Aguilar Hernandez",
+          "citation": [
+            "28 I. & N. Dec. 774"
+          ],
+          "court": "Board of Immigration Appeals",
+          "court_id": "bia",
+          "dateFiled": "2024-01-31",
+          "absolute_url": "https://www.courtlistener.com/opinion/10079189/aguilar-hernandez/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10545789,
+              "type": "combined-opinion",
+              "snippet": "Department of Homeland Security cannot remedy a <mark>notice to appear</mark> that lacks the\ndate and time of the initial"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topicId": "T3",
+      "query": "court_id:scotus AND \"in absentia\" AND \"notice to appear\" AND \"rescission\"",
+      "results": [
+        {
+          "cluster_id": 9567048,
+          "caseName": "Campos-Chaves v. Garland",
+          "citation": [
+            "602 U.S. 447"
+          ],
+          "court": "Supreme Court of the United States",
+          "court_id": "scotus",
+          "dateFiled": "2024-06-14",
+          "absolute_url": "https://www.courtlistener.com/opinion/9567048/campos-chaves-v-garland/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 10033661,
+              "type": "combined-opinion",
+              "snippet": "provides\n  that the alien be given a written “ ‘<mark>notice to appear</mark>,’ ” or NTA, which\n  must set out, among other"
+            }
+          ]
+        },
+        {
+          "cluster_id": 10600079,
+          "caseName": "Campos-Chaves v. Garland",
+          "citation": [
+            "602 U.S. 447"
+          ],
+          "court": "Supreme Court of the United States",
+          "court_id": "scotus",
+          "dateFiled": "2024-06-14",
+          "absolute_url": "https://www.courtlistener.com/opinion/10600079/campos-chaves-v-garland/",
+          "status": "Published",
+          "opinions": [
+            {
+              "id": 11066667,
+              "type": "combined-opinion",
+              "snippet": "provides\n  that the alien be given a written “ `<mark>notice to appear</mark>,&#x27; ” or NTA, which\n  must set out, among"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "evidenceAssessment": {
+    "questionAssessments": [
+      {
+        "topicId": "T1",
+        "researchQuestionIndex": 0,
+        "usefulLeadsFound": true,
+        "resultAssessments": [
+          {
+            "clusterId": 1037460,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The First Circuit excerpt recounts a person's statement that he deliberately overstayed his visa. That makes it a factual lead for checking whether the opinion addresses an overstay charge, but the excerpt identifies neither a B-2 classification nor the charge, elements, or burden. The governing circuit is unknown."
+          }
+        ],
+        "researchGaps": [
+          "The actual statutory charge and any additional charges remain unconfirmed; the corresponding elements and burden of proof remain unresolved.",
+          "The fictional venue does not identify the governing federal circuit.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T1",
+        "researchQuestionIndex": 1,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "The admission record, travel history, and any extension or change-of-status filing and disposition are missing. The evidentiary significance of those records and the effect of filing timing remain unresolved.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T1",
+        "researchQuestionIndex": 2,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "The applicable pleading timetable and procedures for submitting and disputing admission or status records remain unresolved. The actual docket and any court-specific scheduling directions are unavailable.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T2",
+        "researchQuestionIndex": 0,
+        "usefulLeadsFound": true,
+        "resultAssessments": [
+          {
+            "clusterId": 10106187,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt ties an asserted notice defect to INA § 239(a)(1)(G)(i), a specific provision to examine for the hearing-information requirement. It does not supply the full list of required contents or establish regulatory filing and commencement requirements."
+          },
+          {
+            "clusterId": 10594886,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt expressly addresses missing time and place information in a Notice to Appear. It is a limited lead on that component of notice content, but the sentence is incomplete and does not establish what must be filed to commence proceedings."
+          },
+          {
+            "clusterId": 10079189,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt specifically treats omitted initial hearing date and time as a defect whose correction is at issue. It may help identify the underlying content requirement, but it does not establish a complete content checklist or the commencement rule."
+          }
+        ],
+        "researchGaps": [
+          "The complete statutory and regulatory content requirements and the filing needed to commence proceedings remain unresolved. The complete charging document and actual filing record are unavailable.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T2",
+        "researchQuestionIndex": 1,
+        "usefulLeadsFound": true,
+        "resultAssessments": [
+          {
+            "clusterId": 10106187,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt expressly uses claim-processing terminology for § 239(a)(1)(G)(i). It is a direct lead for reviewing the Board's characterization, but the excerpt does not show its jurisdictional analysis or establish the approach of the as-yet unidentified governing circuit."
+          },
+          {
+            "clusterId": 10277369,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt addresses timeliness of an objection to a noncompliant Notice to Appear. It may supplement research on procedural treatment of notice objections, but it does not identify the defect in the quoted passage, distinguish jurisdiction from claim processing, or supply a circuit rule."
+          },
+          {
+            "clusterId": 6481359,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt addresses an omitted time-or-place objection first raised in a motion to reopen. That posture is relevant to the procedural treatment of the objection, but the excerpt does not disclose the outcome, the jurisdictional analysis, or the governing circuit's approach."
+          }
+        ],
+        "researchGaps": [
+          "The Board's full reasoning and the governing circuit's treatment of jurisdiction and claim processing remain unverified. The actual venue and governing circuit are unknown.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T2",
+        "researchQuestionIndex": 2,
+        "usefulLeadsFound": true,
+        "resultAssessments": [
+          {
+            "clusterId": 10106187,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt expressly introduces a remedy for violation of the specified claim-processing requirement. It cuts off before identifying the remedy and does not address whether a later hearing notice or prejudice affects it."
+          },
+          {
+            "clusterId": 10277369,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt directly concerns the timeliness of an objection to a noncompliant Notice to Appear. It cuts off before specifying when to object and does not establish the effect of a separate notice, a prejudice requirement, or a remedy."
+          },
+          {
+            "clusterId": 6481359,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt identifies a time-or-place objection first raised on reopening, a specific posture relevant to objection timing. It does not disclose the result or address the effect of a later hearing notice or prejudice."
+          },
+          {
+            "clusterId": 10079189,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Board excerpt addresses DHS's ability to remedy a Notice to Appear missing the initial hearing date and time. It does not identify the corrective method at issue, so it cannot establish whether a separate hearing notice suffices or what remedy follows."
+          }
+        ],
+        "researchGaps": [
+          "The effect of a separate hearing notice on the charging-document objection, the objection deadline, any prejudice requirement, and available remedies remain unresolved.",
+          "The filing and service history, docket record, and applicable federal circuit are unconfirmed. The Board excerpts do not establish the circuit's approach.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T3",
+        "researchQuestionIndex": 0,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "Official verification channels and the actual docket information remain unidentified. The fictional court listing does not confirm a hearing or its appearance instructions.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T3",
+        "researchQuestionIndex": 1,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "Applicable appearance and address-update requirements, and the procedures and timing for seeking a continuance or format change, remain unresolved. Actual hearing instructions are unavailable.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T3",
+        "researchQuestionIndex": 2,
+        "usefulLeadsFound": true,
+        "resultAssessments": [
+          {
+            "clusterId": 9567048,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "The Supreme Court excerpt discusses the requirement of a written Notice to Appear with specified contents, a starting point for researching the initial-notice component of the question. It does not identify the showings under § 1229a(b)(5) or explain how a separate notice affects rescission."
+          },
+          {
+            "clusterId": 10600079,
+            "classification": "POTENTIAL_LEAD",
+            "reason": "This distinct cluster carries the same case citation and substantively repeats the excerpt about written notice and required contents. It is the same limited lead on initial notice, not independent corroboration, and does not address service, in absentia proof, or rescission in the text supplied."
+          }
+        ],
+        "researchGaps": [
+          "The notice and evidentiary showings for an in absentia order and the effect of a properly served separate hearing notice on notice-based rescission remain unresolved.",
+          "Service and receipt are unverified, and no missed hearing or in absentia order is documented.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T4",
+        "researchQuestionIndex": 0,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "The factual screening requirements for possible relief and the applicable pleading or filing deadlines remain unresolved. The respondent's history and objectives, hearing type, and proceeding stage are unconfirmed.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      },
+      {
+        "topicId": "T4",
+        "researchQuestionIndex": 1,
+        "usefulLeadsFound": false,
+        "resultAssessments": [],
+        "researchGaps": [
+          "No useful authority was identified in the retrieved results for this question.",
+          "Voluntary departure eligibility, timing, procedures, concessions, waivers, and consequences remain unresolved for both pre-conclusion and conclusion-of-proceedings requests. The proceeding stage, ability and willingness to depart, and availability of travel documents are unconfirmed.",
+          "No full opinion was reviewed, and no supporting authority has been established from this snippet-only assessment."
+        ]
+      }
+    ]
+  }
+}
 ```
 
 </details>
