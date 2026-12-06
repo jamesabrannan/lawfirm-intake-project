@@ -121,6 +121,29 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @Transactional
+    void validANumberProcessesOnlyMatchingIntakeAndReturnsSavedFilename() throws Exception {
+        mockMvc.perform(post(ENDPOINT + "/A123-456-789")
+                        .with(httpBasic("riley.morgan@example.com", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("completed"))
+                .andExpect(jsonPath("$.memorandums.length()").value(1))
+                .andExpect(jsonPath("$.memorandums[0].memorandumId").value(1))
+                .andExpect(jsonPath("$.memorandums[0].intakeId").value("I-204"))
+                .andExpect(jsonPath("$.memorandums[0].status").value("COMPLETED"))
+                .andExpect(jsonPath("$.memorandums[0].filename").value("memorandum-1-test.pdf"));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT research_memorandum_status FROM research_memorandums WHERE id = 1", String.class))
+                .isEqualTo("COMPLETED");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT filename FROM research_memorandums WHERE id = 1", String.class))
+                .isEqualTo("memorandum-1-test.pdf");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT research_memorandum_status FROM research_memorandums WHERE id = 2", String.class))
+                .isEqualTo("REQUESTED");
+    }
+
+    @Test
     void applicationUsesSeededInMemoryDatabaseAcrossJdbcCalls() {
         LOGGER.trace("applicationUsesSeededInMemoryDatabaseAcrossJdbcCalls() entered");
         try {

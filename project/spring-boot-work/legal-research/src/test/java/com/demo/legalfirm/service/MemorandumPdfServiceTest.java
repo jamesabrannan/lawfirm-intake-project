@@ -83,6 +83,13 @@ class MemorandumPdfServiceTest {
         byte[] bytes = new MemorandumPdfService().render(draft, details());
         try (var document = Loader.loadPDF(bytes)) {
             String text = new PDFTextStripper().getText(document);
+            PDFTextStripper firstPageStripper = new PDFTextStripper();
+            firstPageStripper.setStartPage(1);
+            firstPageStripper.setEndPage(1);
+            String firstPage = firstPageStripper.getText(document);
+            assertThat(firstPage).contains("A-Number: A123-456-789", "Client: Mateo Santos");
+            assertThat(firstPage.indexOf("A-Number: A123-456-789"))
+                    .isLessThan(firstPage.indexOf("Client: Mateo Santos"));
             assertThat(document.getNumberOfPages()).isGreaterThan(2);
             assertThat(text)
                     .contains(
@@ -159,6 +166,7 @@ class MemorandumPdfServiceTest {
         details.setMemorandumId(2L);
         var intake = new IntakeInput();
         intake.setIntakeId("I-test");
+        intake.setA_number("A123-456-789");
         details.setIntake(intake);
         var client = new ClientInput();
         client.setFirstName("Mateo");

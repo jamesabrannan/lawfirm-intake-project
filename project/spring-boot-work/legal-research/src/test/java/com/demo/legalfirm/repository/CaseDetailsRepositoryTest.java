@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.test.context.support.WithUserDetails;
@@ -388,6 +389,67 @@ class CaseDetailsRepositoryTest {
 
         assertThat(repository.findByANumber("A123-456-789").getMemorandumStatus())
                 .isEqualTo(MemorandumStatus.NULL);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "ABC-654-321", "a123-456-789", "A123456789",
+            "A12-456-789", "A123-45-789", "A123-456-78", "A123-456-7890",
+            "A123-456-78X", " A123-456-789", "A123-456-789 ", "A123-456-789\n"})
+    void databaseRejectsInvalidANumberOnInsertAndUpdate(String aNumber) {
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                "UPDATE active_intakes SET a_number = ? WHERE intake_id = 'I-204'", aNumber))
+                .isInstanceOf(UncategorizedSQLException.class)
+                .hasMessageContaining("SQLITE_CONSTRAINT");
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                """
+                INSERT INTO active_intakes
+                    (intake_id, a_number, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                     status, summary, document_filenames, expected_document_types)
+                SELECT 'I-new', ?, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                       status, summary, document_filenames, expected_document_types
+                FROM active_intakes WHERE intake_id = 'I-204'
+                """, aNumber)).isInstanceOf(UncategorizedSQLException.class)
+                .hasMessageContaining("SQLITE_CONSTRAINT");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"A111-222-333", "A000-000-000", "A999-999-999"})
+    void databaseAcceptsValidANumberOnInsertAndUpdate(String aNumber) {
+        jdbcTemplate.update(
+                "UPDATE active_intakes SET a_number = ? WHERE intake_id = 'I-204'", aNumber);
+        assertThat(repository.findByANumber(aNumber).getIntake().getIntakeId()).isEqualTo("I-204");
+        jdbcTemplate.update("UPDATE active_intakes SET a_number = 'A123-456-789' WHERE intake_id = 'I-204'");
+        jdbcTemplate.update(
+                """
+                INSERT INTO active_intakes
+                    (intake_id, a_number, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                     status, summary, document_filenames, expected_document_types)
+                SELECT 'I-new', ?, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                       status, summary, document_filenames, expected_document_types
+                FROM active_intakes WHERE intake_id = 'I-204'
+                """, aNumber);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT a_number FROM active_intakes WHERE intake_id = 'I-new'", String.class))
+                .isEqualTo(aNumber);
+    }
+
+    @Test
+    void databaseRejectsDuplicateANumber() {
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                "UPDATE active_intakes SET a_number = 'A987-654-321' WHERE intake_id = 'I-204'"))
+                .isInstanceOf(UncategorizedSQLException.class)
+                .hasMessageContaining("SQLITE_CONSTRAINT");
+        assertThatThrownBy(() -> jdbcTemplate.update(
+                """
+                INSERT INTO active_intakes
+                    (intake_id, a_number, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                     status, summary, document_filenames, expected_document_types)
+                SELECT 'I-new', a_number, contact_id, assigned_paralegal_id, assigned_lawclerk_id,
+                       status, summary, document_filenames, expected_document_types
+                FROM active_intakes WHERE intake_id = 'I-204'
+                """)).isInstanceOf(UncategorizedSQLException.class)
+                .hasMessageContaining("SQLITE_CONSTRAINT");
     }
 
     private CaseDetails requestedCase(long memorandumId) {

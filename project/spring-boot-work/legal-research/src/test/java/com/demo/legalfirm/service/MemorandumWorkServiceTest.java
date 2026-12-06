@@ -14,6 +14,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import jakarta.validation.ConstraintViolationException;
+import com.demo.legalfirm.model.caseinputs.details.IntakeInput;
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +56,37 @@ class MemorandumWorkServiceTest {
     @Autowired MemorandumWorkService service;
 
     @Autowired MemorandumProcessingService processingService;
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "ABC-654-321", "a123-456-789", "A123456789",
+            "A12-456-789", "A123-45-789", "A123-456-78", "A123-456-7890",
+            "A123-456-78X", " A123-456-789", "A123-456-789 ", "A123-456-789\n"})
+    @WithMockUser(authorities = "MEMORANDUM_PREPARER")
+    void processingRejectsInvalidANumberBeforeLookup(String aNumber) {
+        assertThatThrownBy(() -> processingService.prepareForParticularIntake(aNumber))
+                .isInstanceOf(ConstraintViolationException.class)
+                .hasMessageContaining("A-Number")
+                .hasMessageContaining("A123-456-789");
+        verifyNoInteractions(caseDetailsService, preparationService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"A123-456-789", "A000-000-000", "A999-999-999"})
+    @WithMockUser(authorities = "MEMORANDUM_PREPARER")
+    void processingAcceptsValidANumberThroughSpringValidation(String aNumber) {
+        CaseDetails details = new CaseDetails();
+        details.setMemorandumStatus(MemorandumStatus.COMPLETED);
+        IntakeInput intake = new IntakeInput();
+        intake.setIntakeId("I-test");
+        details.setIntake(intake);
+        when(caseDetailsService.findCaseByA_Number(aNumber)).thenReturn(details);
+
+        assertThat(processingService.prepareForParticularIntake(aNumber).getStatus())
+                .isEqualTo("completed");
+        verify(caseDetailsService).findCaseByA_Number(aNumber);
+        verifyNoInteractions(preparationService);
+    }
 
     @AfterEach
     void clearSecurityContext() {
