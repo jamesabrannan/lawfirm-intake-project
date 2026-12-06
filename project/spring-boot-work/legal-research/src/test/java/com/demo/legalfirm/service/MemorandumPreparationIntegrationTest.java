@@ -45,7 +45,7 @@ import java.util.*;
 @Transactional
 @Sql(
         statements =
-                "UPDATE research_memorandums SET research_memorandum_status='requested',"
+                "UPDATE research_memorandums SET research_memorandum_status='REQUESTED',"
                     + " filename=NULL WHERE id IN (1,2)")
 class MemorandumPreparationIntegrationTest {
     private static final Logger LOGGER =
@@ -102,9 +102,12 @@ class MemorandumPreparationIntegrationTest {
             var filenames =
                     jdbc.queryForList(
                             "SELECT filename FROM research_memorandums WHERE"
-                                + " research_memorandum_status='completed' ORDER BY id",
+                                + " research_memorandum_status='COMPLETED' ORDER BY id",
                             String.class);
             assertThat(filenames).hasSize(2);
+            assertThat(response.getMemorandums())
+                    .extracting(result -> result.getFilename())
+                    .containsExactlyElementsOf(filenames);
             List<String> texts = new ArrayList<>();
             for (String filename : filenames) {
                 Path file = directory.resolve(filename).normalize();

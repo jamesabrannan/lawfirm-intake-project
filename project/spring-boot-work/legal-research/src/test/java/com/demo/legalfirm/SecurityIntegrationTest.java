@@ -51,7 +51,7 @@ import java.nio.file.Path;
 // This placeholder lets the AI configuration start. These tests make no AI calls.
 // Tests require two requested cases independently of the selected live demo case.
 @org.springframework.test.context.jdbc.Sql(statements =
-        "UPDATE research_memorandums SET research_memorandum_status = 'requested' WHERE id IN (1, 2)")
+        "UPDATE research_memorandums SET research_memorandum_status = 'REQUESTED' WHERE id IN (1, 2)")
 @SpringBootTest(properties = "spring.ai.openai.api-key=integration-test-placeholder")
 @AutoConfigureMockMvc
 class SecurityIntegrationTest {
@@ -96,6 +96,29 @@ class SecurityIntegrationTest {
     @Autowired JdbcTemplate jdbcTemplate;
 
     @Autowired HikariDataSource dataSource;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ABC-654-321", "a123-456-789", "A123456789", "A123-456-7890"})
+    void invalidANumberReturnsClearBadRequestWithoutPath(String aNumber) throws Exception {
+        mockMvc.perform(post(ENDPOINT + "/{aNumber}", aNumber)
+                        .with(httpBasic("riley.morgan@example.com", "password")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(
+                        "{\"message\":\"A-Number must use the format A123-456-789\"}"))
+                .andExpect(jsonPath("$.path").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").doesNotExist());
+    }
+
+    @Test
+    void unknownANumberReturnsClearNotFoundWithoutPath() throws Exception {
+        mockMvc.perform(post(ENDPOINT + "/A111-222-333")
+                        .with(httpBasic("riley.morgan@example.com", "password")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().json(
+                        "{\"message\":\"No intake record found for the supplied A-Number\"}"))
+                .andExpect(jsonPath("$.path").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").doesNotExist());
+    }
 
     @Test
     void applicationUsesSeededInMemoryDatabaseAcrossJdbcCalls() {
@@ -252,7 +275,7 @@ class SecurityIntegrationTest {
                             jdbcTemplate.queryForObject(
                                     """
 SELECT COUNT(*) FROM research_memorandums
-WHERE research_memorandum_status = 'completed' AND filename IS NOT NULL
+WHERE research_memorandum_status = 'COMPLETED' AND filename IS NOT NULL
 """,
                                     Integer.class))
                     .isEqualTo(2);

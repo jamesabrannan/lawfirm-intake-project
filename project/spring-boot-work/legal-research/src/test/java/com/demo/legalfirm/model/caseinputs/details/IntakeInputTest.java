@@ -35,6 +35,7 @@ class IntakeInputTest {
                     new IntakeInput(
                             "INTAKE:I-205",
                             "I-205",
+                            "A987-654-321",
                             "Client reports confusion; cause is unverified.",
                             List.of("receipt.pdf", "citation.pdf"),
                             List.of("Receipt", "Citation", "Hearing notice"));
@@ -44,6 +45,7 @@ class IntakeInputTest {
 
             assertThat(restored).usingRecursiveComparison().isEqualTo(input);
             assertThat(mapper.readTree(json).get("sourceId").asString()).isEqualTo("INTAKE:I-205");
+            assertThat(restored.getA_number()).isEqualTo("A987-654-321");
             assertThat(restored.getDocumentFilenames()).hasSize(2);
             assertThat(restored.getExpectedDocumentTypes()).hasSize(3);
             LOGGER.trace("preservesDatabaseFieldsThroughJsonRoundTrip completed");

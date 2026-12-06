@@ -1,14 +1,20 @@
 package com.demo.legalfirm.service;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import com.demo.legalfirm.logging.LogSummary;
 import com.demo.legalfirm.model.caseinputs.details.CaseDetails;
 import com.demo.legalfirm.model.memorandums.MemorandumPreparationResponse;
 import com.demo.legalfirm.model.memorandums.MemorandumPreparationResult;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +32,7 @@ import java.util.List;
  *     MIT
  */
 @Service
+@Validated
 public class MemorandumProcessingService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MemorandumProcessingService.class);
 
@@ -50,6 +57,39 @@ public class MemorandumProcessingService {
         }
     }
 
+    
+    
+    @PreAuthorize("isAuthenticated() and hasAuthority('MEMORANDUM_PREPARER')")
+    public MemorandumPreparationResponse prepareForParticularIntake(
+            @NotBlank(message = "A-Number is required and must use the format A123-456-789")
+            @Pattern(
+                    regexp = "A[0-9]{3}-[0-9]{3}-[0-9]{3}",
+                    message = "A-Number must use the format A123-456-789")
+            String a_number) {
+
+        CaseDetails details = workService.findByA_Number(a_number);
+        List<MemorandumPreparationResult> results = new ArrayList<>();
+        MemorandumStatus resultStatus;
+
+        if (details.getMemorandumStatus() == MemorandumStatus.COMPLETED) {
+            resultStatus = MemorandumStatus.COMPLETED;
+        } else if (details.getMemorandumStatus() == MemorandumStatus.REQUESTED) {
+            preparationService.prepare(details);
+            resultStatus = MemorandumStatus.COMPLETED;
+        } else {
+            throw new IllegalStateException("Memorandum is not requested or completed");
+        }
+
+        results.add(
+                new MemorandumPreparationResult(
+                        details.getMemorandumId(),
+                        details.getIntake().getIntakeId(),
+                        resultStatus,
+                        details.getMemorandumFilename()));
+
+        return new MemorandumPreparationResponse("completed", results);
+    }
+    
     /**
      * Demo simplification: process on the request thread, with no background queue. Return the
      * summary only after every selected memorandum has been prepared. An exception stops the loop
@@ -74,7 +114,8 @@ public class MemorandumProcessingService {
                         new MemorandumPreparationResult(
                                 details.getMemorandumId(),
                                 details.getIntake().getIntakeId(),
-                                "created"));
+                                MemorandumStatus.COMPLETED,
+                                details.getMemorandumFilename()));
             }
 
             LOGGER.info("Preparation request completed; createdCount={}", results.size());

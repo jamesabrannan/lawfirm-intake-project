@@ -46,8 +46,8 @@ public class MemorandumCompletionRepository {
             int changed =
                     jdbcTemplate.update(
                             """
-UPDATE research_memorandums SET research_memorandum_status = 'completed', filename = ?
-WHERE id = ? AND intake_id = ? AND research_memorandum_status = 'requested'
+UPDATE research_memorandums SET research_memorandum_status = 'COMPLETED', filename = ?
+WHERE id = ? AND intake_id = ? AND research_memorandum_status = 'REQUESTED'
 """,
                             filename,
                             memorandumId,

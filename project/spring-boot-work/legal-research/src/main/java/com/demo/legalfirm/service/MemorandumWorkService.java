@@ -44,6 +44,12 @@ public class MemorandumWorkService {
             throw loggingFailure;
         }
     }
+    
+    @PreAuthorize("isAuthenticated() and hasAuthority('MEMORANDUM_PREPARER')")
+    public CaseDetails findByA_Number(String a_number) {
+
+    	return caseDetailsService.findCaseByA_Number(a_number);
+    }
 
     /**
      * Selects work using the authenticated identity, never caller-supplied credentials. Method

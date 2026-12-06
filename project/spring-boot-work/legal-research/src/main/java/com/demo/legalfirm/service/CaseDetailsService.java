@@ -40,6 +40,12 @@ public class CaseDetailsService {
             throw loggingFailure;
         }
     }
+    
+    public CaseDetails findCaseByA_Number(String a_number) {
+    	
+    	return repository.findByANumber(a_number);
+    	
+    }
 
     /** Retrieves case details only; document extraction and AI analysis are separate stages. */
     public List<CaseDetails> findRequestedForStaff(String staffEmail) {

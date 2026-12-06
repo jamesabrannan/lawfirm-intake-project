@@ -77,6 +77,7 @@ class MemorandumPreparationServiceTest {
         order.verify(pdf).render(any(), eq(details));
         order.verify(output).save(eq(2L), any());
         order.verify(repository).markCompleted(2L, "I-test", "memorandum-2-test.pdf");
+        assertThat(details.getMemorandumFilename()).isEqualTo("memorandum-2-test.pdf");
         verify(output, never()).remove(any());
         LOGGER.trace("savesPdfBeforeRecordingCompletion completed");
     }
@@ -118,6 +119,7 @@ class MemorandumPreparationServiceTest {
         doThrow(failure).when(repository).markCompleted(anyLong(), any(), any());
         assertThatThrownBy(() -> service.prepare(details)).isSameAs(failure);
         verify(output).remove("memorandum-2-test.pdf");
+        assertThat(details.getMemorandumFilename()).isNull();
         LOGGER.trace("completionFailureRemovesUnrecordedPdf completed");
     }
 

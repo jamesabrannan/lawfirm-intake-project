@@ -1,5 +1,7 @@
 package com.demo.legalfirm.repository;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import com.demo.legalfirm.logging.LogSummary;
 import com.demo.legalfirm.model.caseinputs.details.CaseDetails;
 import com.demo.legalfirm.model.caseinputs.details.ClientInput;
@@ -69,8 +71,8 @@ public class CaseDetailsRepository {
             var loggedResult =
                     jdbcTemplate.query(
                             """
-SELECT m.id AS memorandum_id, m.research_memorandum_status,
-       i.intake_id, i.summary, i.document_filenames, i.expected_document_types,
+SELECT m.id AS memorandum_id, m.research_memorandum_status, m.filename,
+       i.intake_id, i.a_number, i.summary, i.document_filenames, i.expected_document_types,
        c.contact_id, c.first_name, c.last_name, c.phone, c.email AS client_email,
        c.street_address, c.city, c.state, c.postal_code,
        requestor.staff_id AS requestor_id,
@@ -89,7 +91,7 @@ WHERE m.research_memorandum_status = ?
 ORDER BY m.id
 """,
                             (rs, rowNum) -> mapCaseDetails(rs),
-                            "requested",
+                            MemorandumStatus.REQUESTED.name(),
                             staffEmail);
             LOGGER.info("Loaded {} requested case details", loggedResult.size());
             LOGGER.debug("findRequestedForStaff returning {}", LogSummary.describe(loggedResult));
@@ -103,6 +105,30 @@ ORDER BY m.id
         }
     }
 
+    public CaseDetails findByANumber(String a_number) {
+        return jdbcTemplate.queryForObject(
+                """
+SELECT m.id AS memorandum_id, m.research_memorandum_status, m.filename,
+       i.intake_id, i.a_number, i.summary, i.document_filenames, i.expected_document_types,
+       c.contact_id, c.first_name, c.last_name, c.phone, c.email AS client_email,
+       c.street_address, c.city, c.state, c.postal_code,
+       requestor.staff_id AS requestor_id,
+       requestor.staff_name AS requestor_name,
+       requestor.email AS requestor_email, requestor.role AS requestor_role,
+       preparer.staff_id AS preparer_id,
+       preparer.staff_name AS preparer_name,
+       preparer.email AS preparer_email, preparer.role AS preparer_role
+FROM research_memorandums m
+JOIN active_intakes i ON i.intake_id = m.intake_id
+JOIN clients c ON c.contact_id = i.contact_id
+JOIN users requestor ON requestor.staff_id = i.assigned_paralegal_id
+JOIN users preparer ON preparer.staff_id = i.assigned_lawclerk_id
+WHERE i.a_number = ?
+""",
+                (rs, rowNum) -> mapCaseDetails(rs),
+                a_number);
+    }
+
     private CaseDetails mapCaseDetails(ResultSet rs) throws SQLException {
         LOGGER.debug("mapCaseDetails(rs={}) entered", LogSummary.describe(rs));
         try {
@@ -111,6 +137,7 @@ ORDER BY m.id
                     new IntakeInput(
                             "INTAKE:" + intakeId,
                             intakeId,
+                            rs.getString("a_number"),
                             rs.getString("summary"),
                             splitList(rs.getString("document_filenames")),
                             splitList(rs.getString("expected_document_types")));
@@ -138,11 +165,14 @@ ORDER BY m.id
             var loggedResult =
                     new CaseDetails(
                             rs.getLong("memorandum_id"),
-                            rs.getString("research_memorandum_status"),
+                            rs.getString("research_memorandum_status") == null
+                                    ? MemorandumStatus.NULL
+                                    : MemorandumStatus.valueOf(rs.getString("research_memorandum_status")),
                             client,
                             requestor,
                             preparer,
                             intake);
+            loggedResult.setMemorandumFilename(rs.getString("filename"));
             LOGGER.debug("mapCaseDetails returning {}", LogSummary.describe(loggedResult));
             return loggedResult;
 

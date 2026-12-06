@@ -1,5 +1,7 @@
 package com.demo.legalfirm.repository;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -11,11 +13,14 @@ import com.demo.legalfirm.service.MemorandumWorkService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.test.context.support.WithUserDetails;
@@ -39,7 +44,7 @@ import java.util.List;
  */
 // Tests require two requested cases independently of the selected live demo case.
 @org.springframework.test.context.jdbc.Sql(statements =
-        "UPDATE research_memorandums SET research_memorandum_status = 'requested' WHERE id IN (1, 2)")
+        "UPDATE research_memorandums SET research_memorandum_status = 'REQUESTED' WHERE id IN (1, 2)")
 @SpringBootTest(properties = "spring.ai.openai.api-key=integration-test-placeholder")
 @Transactional
 class CaseDetailsRepositoryTest {
@@ -65,7 +70,7 @@ class CaseDetailsRepositoryTest {
                             .findFirst()
                             .orElseThrow();
             assertThat(details.getMemorandumId()).isEqualTo(2);
-            assertThat(details.getMemorandumStatus()).isEqualTo("requested");
+            assertThat(details.getMemorandumStatus()).isEqualTo(MemorandumStatus.REQUESTED);
             assertThat(details.getClient())
                     .usingRecursiveComparison()
                     .isEqualTo(
@@ -139,7 +144,7 @@ class CaseDetailsRepositoryTest {
                             + " intake_id = 'I-204'");
             jdbcTemplate.update(
                     """
-                    UPDATE research_memorandums SET research_memorandum_status = 'completed'
+                    UPDATE research_memorandums SET research_memorandum_status = 'COMPLETED'
                     WHERE intake_id = 'I-205'
                     """);
 
@@ -335,6 +340,54 @@ class CaseDetailsRepositoryTest {
                     loggingFailure.getClass().getSimpleName());
             throw loggingFailure;
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"A123-456-789, 1, I-204", "A987-654-321, 2, I-205"})
+    void findsSingleCaseByANumber(String aNumber, long memorandumId, String intakeId) {
+        CaseDetails details = repository.findByANumber(aNumber);
+
+        assertThat(details).usingRecursiveComparison().isEqualTo(requestedCase(memorandumId));
+        assertThat(details.getIntake().getA_number()).isEqualTo(aNumber);
+        assertThat(details.getIntake().getIntakeId()).isEqualTo(intakeId);
+    }
+
+    @Test
+    void findsCompletedCaseByANumber() {
+        jdbcTemplate.update(
+                "UPDATE research_memorandums SET research_memorandum_status = 'COMPLETED' WHERE id = 2");
+
+        CaseDetails details = repository.findByANumber("A987-654-321");
+
+        assertThat(details.getMemorandumId()).isEqualTo(2);
+        assertThat(details.getMemorandumStatus()).isEqualTo(MemorandumStatus.COMPLETED);
+        assertThat(details.getIntake().getA_number()).isEqualTo("A987-654-321");
+    }
+
+    @Test
+    void throwsWhenValidANumberDoesNotExist() {
+        assertThatThrownBy(() -> repository.findByANumber("A111-222-333"))
+                .isInstanceOf(EmptyResultDataAccessException.class);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {
+        "a123-456-789", "A123456789", "A12-456-789", "A123-456-7890",
+        "A123-456-78X", " A123-456-789", "A123-456-789 ", "' OR 1=1 --"
+    })
+    void findsNoCaseForMalformedANumber(String aNumber) {
+        assertThatThrownBy(() -> repository.findByANumber(aNumber))
+                .isInstanceOf(EmptyResultDataAccessException.class);
+    }
+
+    @Test
+    void mapsSqlNullToNullMemorandumStatus() {
+        jdbcTemplate.update(
+                "UPDATE research_memorandums SET research_memorandum_status = NULL WHERE id = 1");
+
+        assertThat(repository.findByANumber("A123-456-789").getMemorandumStatus())
+                .isEqualTo(MemorandumStatus.NULL);
     }
 
     private CaseDetails requestedCase(long memorandumId) {

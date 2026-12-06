@@ -1,5 +1,7 @@
 package com.demo.legalfirm.model.caseinputs.details;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import com.demo.legalfirm.logging.LogSummary;
 
 import org.slf4j.Logger;
@@ -21,7 +23,8 @@ public class CaseDetails {
     private static final Logger LOGGER = LoggerFactory.getLogger(CaseDetails.class);
 
     private long memorandumId;
-    private String memorandumStatus;
+    private String memorandumFilename;
+    private MemorandumStatus memorandumStatus = MemorandumStatus.NULL;
     private ClientInput client;
     private StaffInput requestor;
     private StaffInput preparer;
@@ -42,7 +45,7 @@ public class CaseDetails {
 
     public CaseDetails(
             long memorandumId,
-            String memorandumStatus,
+            MemorandumStatus memorandumStatus,
             ClientInput client,
             StaffInput requestor,
             StaffInput preparer,
@@ -58,7 +61,7 @@ public class CaseDetails {
                 LogSummary.describe(intake));
         try {
             this.memorandumId = memorandumId;
-            this.memorandumStatus = memorandumStatus;
+            this.memorandumStatus = memorandumStatus == null ? MemorandumStatus.NULL : memorandumStatus;
             this.client = client;
             this.requestor = requestor;
             this.preparer = preparer;
@@ -101,7 +104,21 @@ public class CaseDetails {
         }
     }
 
-    public String getMemorandumStatus() {
+    public String getMemorandumFilename() {
+        LOGGER.trace("getMemorandumFilename() entered");
+        LOGGER.trace("getMemorandumFilename returning {}", LogSummary.describe(memorandumFilename));
+        return memorandumFilename;
+    }
+
+    public void setMemorandumFilename(String memorandumFilename) {
+        LOGGER.trace(
+                "setMemorandumFilename(memorandumFilename={}) entered",
+                LogSummary.describe(memorandumFilename));
+        this.memorandumFilename = memorandumFilename;
+        LOGGER.trace("setMemorandumFilename completed");
+    }
+
+    public MemorandumStatus getMemorandumStatus() {
         LOGGER.trace("getMemorandumStatus() entered");
         try {
 
@@ -117,12 +134,12 @@ public class CaseDetails {
         }
     }
 
-    public void setMemorandumStatus(String memorandumStatus) {
+    public void setMemorandumStatus(MemorandumStatus memorandumStatus) {
         LOGGER.trace(
                 "setMemorandumStatus(memorandumStatus={}) entered",
                 LogSummary.describe(memorandumStatus));
         try {
-            this.memorandumStatus = memorandumStatus;
+            this.memorandumStatus = memorandumStatus == null ? MemorandumStatus.NULL : memorandumStatus;
             LOGGER.trace("setMemorandumStatus completed");
         } catch (Exception loggingFailure) {
             LOGGER.trace(

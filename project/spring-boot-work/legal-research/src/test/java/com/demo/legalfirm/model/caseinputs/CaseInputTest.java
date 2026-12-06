@@ -1,5 +1,7 @@
 package com.demo.legalfirm.model.caseinputs;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.demo.legalfirm.logging.LogSummary;
@@ -44,6 +46,7 @@ class CaseInputTest {
                     new IntakeInput(
                             "INTAKE:I-205",
                             "I-205",
+                            "A987-654-321",
                             "Client account.",
                             List.of("brief.pdf", "citation.pdf", "receipt.pdf"),
                             List.of("Citation", "Receipt"));
@@ -69,6 +72,8 @@ class CaseInputTest {
             assertThat(restored).usingRecursiveComparison().isEqualTo(input);
             assertThat(restored.getDetails().getClient().getContactId()).isEqualTo("C-102");
             assertThat(restored.getDetails().getIntake().getIntakeId()).isEqualTo("I-205");
+            assertThat(restored.getDetails().getIntake().getA_number())
+                    .isEqualTo("A987-654-321");
             assertThat(mapper.readTree(json).get("details").isObject()).isTrue();
             assertThat(restored.getDocuments())
                     .extracting(DocumentInput::getSourceId)
@@ -95,6 +100,7 @@ class CaseInputTest {
                                     new IntakeInput(
                                             "INTAKE:I-205",
                                             "I-205",
+                                            "A987-654-321",
                                             "No files supplied.",
                                             List.of(),
                                             List.of())),
@@ -123,7 +129,7 @@ class CaseInputTest {
             var loggedResult =
                     new CaseDetails(
                             2,
-                            "requested",
+                            MemorandumStatus.REQUESTED,
                             new ClientInput(
                                     "C-102",
                                     "Mateo",

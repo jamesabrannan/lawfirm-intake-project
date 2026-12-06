@@ -113,6 +113,7 @@ public class MemorandumPreparationService {
                 }
                 throw failure;
             }
+            details.setMemorandumFilename(filename);
             LOGGER.info(
                     "Memorandum preparation completed; memorandumId={}, filename={}",
                     details.getMemorandumId(),

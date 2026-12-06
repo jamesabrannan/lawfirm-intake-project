@@ -24,6 +24,7 @@ public class IntakeInput {
 
     private String sourceId;
     private String intakeId;
+    private String a_number;
     private String summary;
     private List<String> documentFilenames;
     private List<String> expectedDocumentTypes;
@@ -44,20 +45,23 @@ public class IntakeInput {
     public IntakeInput(
             String sourceId,
             String intakeId,
+            String a_number,
             String summary,
             List<String> documentFilenames,
             List<String> expectedDocumentTypes) {
         LOGGER.trace(
-                "IntakeInput(sourceId={}, intakeId={}, summary={}, documentFilenames={},"
+                "IntakeInput(sourceId={}, intakeId={}, a_number={}, summary={}, documentFilenames={},"
                         + " expectedDocumentTypes={}) entered",
                 LogSummary.describe(sourceId),
                 LogSummary.describe(intakeId),
+                LogSummary.describe(a_number),
                 LogSummary.describe(summary),
                 LogSummary.describe(documentFilenames),
                 LogSummary.describe(expectedDocumentTypes));
         try {
             this.sourceId = sourceId;
             this.intakeId = intakeId;
+            this.a_number = a_number;
             this.summary = summary;
             this.documentFilenames = documentFilenames;
             this.expectedDocumentTypes = expectedDocumentTypes;
@@ -123,6 +127,33 @@ public class IntakeInput {
         } catch (Exception loggingFailure) {
             LOGGER.trace(
                     "setIntakeId exited exceptionally; type={}",
+                    loggingFailure.getClass().getSimpleName());
+            throw loggingFailure;
+        }
+    }
+
+    public String getA_number() {
+        LOGGER.trace("getA_number() entered");
+        try {
+            var loggedResult = a_number;
+            LOGGER.trace("getA_number returning {}", LogSummary.describe(loggedResult));
+            return loggedResult;
+        } catch (Exception loggingFailure) {
+            LOGGER.trace(
+                    "getA_number exited exceptionally; type={}",
+                    loggingFailure.getClass().getSimpleName());
+            throw loggingFailure;
+        }
+    }
+
+    public void setA_number(String a_number) {
+        LOGGER.trace("setA_number(a_number={}) entered", LogSummary.describe(a_number));
+        try {
+            this.a_number = a_number;
+            LOGGER.trace("setA_number completed");
+        } catch (Exception loggingFailure) {
+            LOGGER.trace(
+                    "setA_number exited exceptionally; type={}",
                     loggingFailure.getClass().getSimpleName());
             throw loggingFailure;
         }

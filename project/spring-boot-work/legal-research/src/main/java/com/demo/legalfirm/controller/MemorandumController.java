@@ -4,8 +4,16 @@ import com.demo.legalfirm.logging.LogSummary;
 import com.demo.legalfirm.model.memorandums.MemorandumPreparationResponse;
 import com.demo.legalfirm.service.MemorandumProcessingService;
 
+import jakarta.validation.ConstraintViolationException;
+
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,7 +63,24 @@ public class MemorandumController {
     }
 
     @PostMapping("/prepare/{A-Number}")
-    public void prepare(@PathVariable("A-Number") String aNumber) {
+    public MemorandumPreparationResponse prepare(@PathVariable("A-Number") String aNumber) {
+    	return processingService.prepareForParticularIntake(aNumber);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidANumber(
+            ConstraintViolationException exception) {
+        LOGGER.debug("Returning bad request for invalid A-Number");
+        return ResponseEntity.badRequest()
+                .body(Map.of("message", "A-Number must use the format A123-456-789"));
+    }
+
+    @ExceptionHandler(EmptyResultDataAccessException.class)
+    public ResponseEntity<Map<String, String>> handleIntakeNotFound(
+            EmptyResultDataAccessException exception) {
+        LOGGER.debug("Returning not found for A-Number lookup");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "No intake record found for the supplied A-Number"));
     }
 
     /** Starts processing and returns a summary after synchronous completion. */

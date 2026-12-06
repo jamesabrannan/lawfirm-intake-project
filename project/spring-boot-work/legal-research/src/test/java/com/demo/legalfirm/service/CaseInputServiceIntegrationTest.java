@@ -32,7 +32,7 @@ import java.util.List;
  */
 // Tests require two requested cases independently of the selected live demo case.
 @org.springframework.test.context.jdbc.Sql(statements =
-        "UPDATE research_memorandums SET research_memorandum_status = 'requested' WHERE id IN (1, 2)")
+        "UPDATE research_memorandums SET research_memorandum_status = 'REQUESTED' WHERE id IN (1, 2)")
 @SpringBootTest(properties = "spring.ai.openai.api-key=integration-test-placeholder")
 @org.springframework.transaction.annotation.Transactional
 class CaseInputServiceIntegrationTest {

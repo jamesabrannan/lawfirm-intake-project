@@ -72,6 +72,7 @@ public class MemorandumPdfService {
                                 + " MIT");
                 try (Layout layout = new Layout(document)) {
                     layout.title(draft.getTitle());
+                    layout.text("A-Number: " + details.getIntake().getA_number());
                     layout.text(
                             "Client: "
                                     + details.getClient().getFirstName()

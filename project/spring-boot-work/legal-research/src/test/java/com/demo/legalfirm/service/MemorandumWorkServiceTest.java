@@ -67,6 +67,23 @@ class MemorandumWorkServiceTest {
     }
 
     @Test
+    void authorizedStaffCanFindCaseByANumber() {
+        SecurityContextHolder.getContext()
+                .setAuthentication(
+                        UsernamePasswordAuthenticationToken.authenticated(
+                                "riley.morgan@example.com",
+                                null,
+                                AuthorityUtils.createAuthorityList("MEMORANDUM_PREPARER")));
+        CaseDetails details = new CaseDetails();
+        details.setMemorandumId(1);
+        when(caseDetailsService.findCaseByA_Number("A123-456-789")).thenReturn(details);
+
+        assertThat(service.findByA_Number("A123-456-789")).isSameAs(details);
+        verify(caseDetailsService).findCaseByA_Number("A123-456-789");
+        verifyNoMoreInteractions(caseDetailsService);
+    }
+
+    @Test
     void usesAuthenticatedEmailAndReturnsAllSelectedCases() {
         LOGGER.trace("usesAuthenticatedEmailAndReturnsAllSelectedCases() entered");
         try {

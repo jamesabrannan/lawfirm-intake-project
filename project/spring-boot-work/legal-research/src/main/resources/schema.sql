@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS clients (
 
 CREATE TABLE IF NOT EXISTS active_intakes (
     intake_id TEXT PRIMARY KEY NOT NULL,
+    a_number TEXT NOT NULL UNIQUE CHECK (a_number GLOB 'A[0-9][0-9][0-9]-[0-9][0-9][0-9]-[0-9][0-9][0-9]'),
     contact_id TEXT NOT NULL,
     assigned_paralegal_id TEXT NOT NULL,
     assigned_lawclerk_id TEXT NOT NULL,
@@ -36,7 +37,7 @@ CREATE TABLE IF NOT EXISTS research_memorandums (
     id INTEGER PRIMARY KEY,
     intake_id TEXT NOT NULL UNIQUE,
     research_memorandum_status TEXT
-        CHECK (research_memorandum_status IN ('requested', 'completed')),
+        CHECK (research_memorandum_status IN ('REQUESTED', 'COMPLETED')),
     filename TEXT,
     FOREIGN KEY (intake_id) REFERENCES active_intakes (intake_id)
 );

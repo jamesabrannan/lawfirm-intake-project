@@ -35,7 +35,7 @@ class MemorandumCompletionRepositoryTest {
         jdbc.execute(
                 "CREATE TABLE research_memorandums (id INTEGER PRIMARY KEY, intake_id TEXT,"
                     + " research_memorandum_status TEXT, filename TEXT)");
-        jdbc.update("INSERT INTO research_memorandums VALUES (2, 'I-test', 'requested', NULL)");
+        jdbc.update("INSERT INTO research_memorandums VALUES (2, 'I-test', 'REQUESTED', NULL)");
         repository = new MemorandumCompletionRepository(jdbc);
         LOGGER.trace("setUp completed");
     }
@@ -51,6 +51,9 @@ class MemorandumCompletionRepositoryTest {
     void storesFilenameAndStopsSelectingCompletedWork() {
         LOGGER.trace("storesFilenameAndStopsSelectingCompletedWork entered");
         repository.markCompleted(2L, "I-test", "memorandum-2-test.pdf");
+        assertThat(jdbc.queryForObject(
+                "SELECT research_memorandum_status FROM research_memorandums WHERE id=2",
+                String.class)).isEqualTo("COMPLETED");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT filename FROM research_memorandums WHERE id=2",
@@ -59,7 +62,7 @@ class MemorandumCompletionRepositoryTest {
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM research_memorandums WHERE"
-                                    + " research_memorandum_status='requested'",
+                                    + " research_memorandum_status='REQUESTED'",
                                 Integer.class))
                 .isZero();
         assertThatThrownBy(() -> repository.markCompleted(2L, "I-test", "other.pdf"))
@@ -82,7 +85,7 @@ class MemorandumCompletionRepositoryTest {
                                 "SELECT research_memorandum_status FROM research_memorandums WHERE"
                                     + " id=2",
                                 String.class))
-                .isEqualTo("requested");
+                .isEqualTo("REQUESTED");
         LOGGER.trace("wrongIntakeCannotCompleteMemorandum completed");
     }
 }

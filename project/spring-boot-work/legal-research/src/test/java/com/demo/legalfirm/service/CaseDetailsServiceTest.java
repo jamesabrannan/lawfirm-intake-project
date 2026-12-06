@@ -34,6 +34,17 @@ class CaseDetailsServiceTest {
     private final CaseDetailsService service = new CaseDetailsService(repository);
 
     @Test
+    void passesThroughCaseLookupByANumber() {
+        CaseDetails details = new CaseDetails();
+        details.setMemorandumId(1);
+        when(repository.findByANumber("A123-456-789")).thenReturn(details);
+
+        assertThat(service.findCaseByA_Number("A123-456-789")).isSameAs(details);
+        verify(repository).findByANumber("A123-456-789");
+        verifyNoMoreInteractions(repository);
+    }
+
+    @Test
     void passesThroughAllRequestedCasesForLaterAssembly() {
         LOGGER.trace("passesThroughAllRequestedCasesForLaterAssembly() entered");
         try {

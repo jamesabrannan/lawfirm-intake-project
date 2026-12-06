@@ -22,7 +22,8 @@ public class MemorandumPreparationResult {
 
     private long memorandumId;
     private String intakeId;
-    private String status;
+    private String filename;
+    private MemorandumStatus status = MemorandumStatus.NULL;
 
     public MemorandumPreparationResult() {
         LOGGER.trace("MemorandumPreparationResult() entered");
@@ -37,7 +38,7 @@ public class MemorandumPreparationResult {
         }
     }
 
-    public MemorandumPreparationResult(long memorandumId, String intakeId, String status) {
+    public MemorandumPreparationResult(long memorandumId, String intakeId, MemorandumStatus status, String filename) {
         LOGGER.trace(
                 "MemorandumPreparationResult(memorandumId={}, intakeId={}, status={}) entered",
                 LogSummary.describe(memorandumId),
@@ -46,7 +47,8 @@ public class MemorandumPreparationResult {
         try {
             this.memorandumId = memorandumId;
             this.intakeId = intakeId;
-            this.status = status;
+            this.filename = filename;
+            this.status = status == null ? MemorandumStatus.NULL : status;
             LOGGER.trace("MemorandumPreparationResult completed");
         } catch (Exception loggingFailure) {
             LOGGER.trace(
@@ -114,7 +116,19 @@ public class MemorandumPreparationResult {
         }
     }
 
-    public String getStatus() {
+    public String getFilename() {
+        LOGGER.trace("getFilename() entered");
+        LOGGER.trace("getFilename returning {}", LogSummary.describe(filename));
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        LOGGER.trace("setFilename(filename={}) entered", LogSummary.describe(filename));
+        this.filename = filename;
+        LOGGER.trace("setFilename completed");
+    }
+
+    public MemorandumStatus getStatus() {
         LOGGER.trace("getStatus() entered");
         try {
 
@@ -130,10 +144,10 @@ public class MemorandumPreparationResult {
         }
     }
 
-    public void setStatus(String status) {
+    public void setStatus(MemorandumStatus status) {
         LOGGER.trace("setStatus(status={}) entered", LogSummary.describe(status));
         try {
-            this.status = status;
+            this.status = status == null ? MemorandumStatus.NULL : status;
             LOGGER.trace("setStatus completed");
         } catch (Exception loggingFailure) {
             LOGGER.trace(

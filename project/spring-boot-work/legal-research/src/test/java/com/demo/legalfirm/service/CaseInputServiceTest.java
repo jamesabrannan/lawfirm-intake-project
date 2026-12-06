@@ -155,7 +155,7 @@ class CaseInputServiceTest {
         result.setMemorandumId(1);
         result.setIntake(
                 new IntakeInput(
-                        "INTAKE:" + intakeId, intakeId, "Test summary", filenames, List.of()));
+                        "INTAKE:" + intakeId, intakeId, "A123-456-789", "Test summary", filenames, List.of()));
         LOGGER.trace("details returning {}", LogSummary.describe(result));
         return result;
     }

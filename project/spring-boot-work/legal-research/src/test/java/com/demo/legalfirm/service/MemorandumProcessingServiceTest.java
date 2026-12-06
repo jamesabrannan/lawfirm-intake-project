@@ -1,5 +1,7 @@
 package com.demo.legalfirm.service;
 
+import com.demo.legalfirm.model.memorandums.MemorandumStatus;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
@@ -61,10 +63,10 @@ class MemorandumProcessingServiceTest {
                     .containsExactly(1L, 2L);
             assertThat(response.getMemorandums())
                     .extracting(result -> result.getStatus())
-                    .containsOnly("created");
+                    .containsOnly(MemorandumStatus.COMPLETED);
             String json = JsonMapper.builder().build().writeValueAsString(response);
             assertThat(json)
-                    .contains("\"memorandumId\"", "\"intakeId\"", "\"created\"")
+                    .contains("\"memorandumId\"", "\"intakeId\"", "\"COMPLETED\"")
                     .doesNotContain("\"client\"", "\"requestor\"", "\"summary\"", "\"documents\"");
             LOGGER.trace(
                     "preparesEverySelectedMemorandumBeforeReturningAnIdentifierOnlySummary"
@@ -119,6 +121,48 @@ class MemorandumProcessingServiceTest {
                     loggingFailure.getClass().getSimpleName());
             throw loggingFailure;
         }
+    }
+
+    @Test
+    void requestedIntakeReturnsCompletedAfterPreparation() {
+        CaseDetails details = details(1, "I-204");
+        details.setMemorandumStatus(MemorandumStatus.REQUESTED);
+        doAnswer(invocation -> {
+            details.setMemorandumFilename("new-memorandum.pdf");
+            return null;
+        }).when(preparationService).prepare(details);
+        when(workService.findByA_Number("A123-456-789")).thenReturn(details);
+
+        MemorandumPreparationResponse response =
+                service.prepareForParticularIntake("A123-456-789");
+
+        verify(preparationService).prepare(details);
+        assertThat(response.getMemorandums().get(0).getFilename()).isEqualTo("new-memorandum.pdf");
+        assertThat(response.getStatus()).isEqualTo("completed");
+        assertThat(response.getMemorandums()).hasSize(1);
+        assertThat(response.getMemorandums().get(0).getStatus())
+                .isEqualTo(MemorandumStatus.COMPLETED);
+        assertThat(JsonMapper.builder().build().writeValueAsString(response))
+                .contains("\"status\":\"COMPLETED\"")
+                .doesNotContain("created", "already_completed");
+    }
+
+    @Test
+    void completedIntakeReturnsCompletedWithoutPreparingAgain() {
+        CaseDetails details = details(1, "I-204");
+        details.setMemorandumStatus(MemorandumStatus.COMPLETED);
+        details.setMemorandumFilename("existing-memorandum.pdf");
+        when(workService.findByA_Number("A123-456-789")).thenReturn(details);
+
+        MemorandumPreparationResponse response =
+                service.prepareForParticularIntake("A123-456-789");
+
+        assertThat(response.getMemorandums().get(0).getFilename()).isEqualTo("existing-memorandum.pdf");
+        verifyNoInteractions(preparationService);
+        assertThat(response.getStatus()).isEqualTo("completed");
+        assertThat(response.getMemorandums()).hasSize(1);
+        assertThat(response.getMemorandums().get(0).getStatus())
+                .isEqualTo(MemorandumStatus.COMPLETED);
     }
 
     private CaseDetails details(long id, String intakeId) {
