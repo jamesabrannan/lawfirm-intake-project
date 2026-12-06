@@ -2,6 +2,7 @@
 File: DESIGN.md
 Author: James Brannan
 Date: 2026-11-23
+Updated: 2026-12-05
 Description: Architecture, data models, and execution design of the three law firm demonstrations.
 Copyright (c) 2026 James Brannan.
 Licensed under the MIT License. See LICENSE in the repository root for the full terms.
@@ -10,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Law Firm Workflow Demonstrations — Design
 
-This document describes the implemented demonstrations as inspected on November 24, 2026. The three major sections follow intake preparation, preliminary research, and memorandum review. Each project runs independently with its own fixtures; their relationship is a business workflow, not an implemented automated integration.
+This document describes the implemented demonstrations. The Java / Spring Boot design was updated on December 5, 2026 for the A-Number changes on branch `konare-task`; the n8n and notebook descriptions retain their November 24, 2026 review scope. The three major sections follow intake preparation, preliminary research, and memorandum review. Each project runs independently with its own fixtures; their relationship is a business workflow, not an implemented automated integration.
 
 Diagrams render on GitHub. Class and sequence diagrams use UML notation; flowcharts describe workflow routing, and ER diagrams describe relational structure. Class diagrams show selected responsibilities and dependencies rather than every accessor or model field.
 
@@ -195,7 +196,14 @@ Missing-document emails follow their own drafting, AI review, parsing, and appro
 
 ### 2.1 Architecture and API contract
 
-The application uses Spring MVC, Spring Security, Spring JDBC, Spring AI, SQLite, and PDFBox. A synchronous `POST /api/memorandums/prepare` starts work for the authenticated staff member. HTTP Basic authentication and the `MEMORANDUM_PREPARER` authority guard the endpoint. No body supplies a staff identity; work selection derives identity from Spring Security's context.
+The application uses Spring MVC, Spring Security, Spring JDBC, Spring AI, SQLite, and PDFBox. Both preparation endpoints run synchronously and require HTTP Basic authentication with the `MEMORANDUM_PREPARER` authority:
+
+| Endpoint | Selection and behavior |
+| --- | --- |
+| `POST /api/memorandums/prepare` | Processes all `REQUESTED` memorandums assigned to the authenticated staff member under the demo's requestor convention. Identity comes from Spring Security's context. |
+| `POST /api/memorandums/prepare/{A-Number}` | Looks up one intake by its unique A-Number, such as `A123-456-789`. Prepares a `REQUESTED` memorandum or returns the existing information for a `COMPLETED` memorandum. |
+
+Neither endpoint requires a body. `{A-Number}` is the exact path-variable name. A-Number is a separate intake field; it does not replace `intake_id`. The single-intake lookup is permission-protected but does not apply the batch endpoint's current-staff assignment filter. POST reflects that preparation creates a PDF and updates database state.
 
 The response is a completion summary rather than a PDF or background-job receipt. Files are stored locally under the configured `memorandum.output-directory`, defaulting to `output/memorandums`.
 
@@ -220,6 +228,7 @@ flowchart LR
 | Java 17 and Maven | Language target, dependency management, build, and local execution |
 | Spring Boot 4.1.2 and Spring MVC | Application configuration, embedded web application, and REST endpoint |
 | Spring Security | HTTP Basic authentication, JDBC user lookup, and authority checks |
+| Spring Boot validation starter and Jakarta Validation | Method-argument required-value and A-Number format constraints |
 | Spring JDBC and HikariCP | Parameterized database access and the single-connection pool |
 | SQLite and Xerial SQLite JDBC 3.51.0.0 | In-memory relational database and JDBC driver |
 | Spring AI 2.0.1 | OpenAI integration, `ChatClient`, and `BeanOutputConverter` |
@@ -230,7 +239,7 @@ flowchart LR
 | SLF4J and Logback | Application logging, console output, and rolling log files |
 | OpenAI and CourtListener APIs | AI processing and preliminary opinion-search results |
 
-The Maven project declares `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc`, `spring-boot-starter-security`, `org.xerial:sqlite-jdbc`, `spring-ai-starter-model-openai`, and `org.apache.pdfbox:pdfbox`. The `spring-ai-bom` manages Spring AI versions, and `spring-boot-maven-plugin` supports packaging and execution. Supporting libraries such as HikariCP, Jackson, SLF4J, Logback, and OkHttp are supplied through the dependency stack rather than separate application declarations.
+The Maven project declares `spring-boot-starter-webmvc`, `spring-boot-starter-validation`, `spring-boot-starter-jdbc`, `spring-boot-starter-security`, `org.xerial:sqlite-jdbc`, `spring-ai-starter-model-openai`, and `org.apache.pdfbox:pdfbox`. The `spring-ai-bom` manages Spring AI versions, and `spring-boot-maven-plugin` supports packaging and execution. Supporting libraries such as HikariCP, Jackson, SLF4J, Logback, and OkHttp are supplied through the dependency stack rather than separate application declarations.
 
 Test dependencies are `spring-boot-starter-webmvc-test` and `spring-security-test`. Tests use JUnit Jupiter, Mockito, AssertJ, Spring test utilities and MockMvc, and Logback test appenders. Versions not explicitly pinned here are managed by the Maven dependency configuration.
 
@@ -244,12 +253,26 @@ No request body is required. Successful processing returns `status: "completed"`
 {
   "status": "completed",
   "memorandums": [
-    {"memorandumId": 1, "intakeId": "I-204", "status": "created"}
+    {
+      "memorandumId": 1,
+      "intakeId": "I-204",
+      "status": "COMPLETED",
+      "filename": "memorandum-1-example.pdf"
+    }
   ]
 }
 ```
 
-No eligible assignments returns `{"status":"no_work","memorandums":[]}`. Missing or invalid credentials produce HTTP 401; an authenticated caller without the required authority receives HTTP 403. Processing failures propagate rather than producing a successful completion summary; the application does not define a custom, stable error-response contract. Earlier completed memorandums remain completed if a later memorandum fails.
+The example filename is illustrative. Both endpoints return `MemorandumPreparationResponse`, whose `memorandums` list contains `MemorandumPreparationResult` entries. The outer lowercase `completed` describes the request outcome; each inner uppercase `COMPLETED` is a `MemorandumStatus` enum value. The response does not use `created` or `already_completed`. A single-intake request returns one entry whether newly prepared or previously completed. Filename is the saved file name, not PDF bytes or a download URL.
+
+No eligible batch assignments returns `{"status":"no_work","memorandums":[]}`. A missing single-intake match returns HTTP 404 rather than `no_work`. Missing or invalid credentials produce HTTP 401; an authenticated caller without the required authority receives HTTP 403. `MemorandumController` translates two specific exceptions:
+
+| Exception and handler | HTTP status | JSON response |
+| --- | --- | --- |
+| `ConstraintViolationException` handled by `handleInvalidANumber()` | 400 | `{"message":"A-Number must use the format A123-456-789"}` |
+| `EmptyResultDataAccessException` handled by `handleIntakeNotFound()` | 404 | `{"message":"No intake record found for the supplied A-Number"}` |
+
+These custom responses omit the request path and timestamp. Other processing failures propagate; this is not a general exception-translation framework. Earlier completed memorandums remain completed if a later memorandum fails.
 
 ### 2.2 Security design and demo decisions
 
@@ -260,7 +283,7 @@ Security is implemented in [SecurityConfig.java](project/spring-boot-work/legal-
 | Authentication | HTTP Basic backed by `JdbcUserDetailsManager`; email identifies the seeded user | An inspectable authentication path without an identity-provider integration |
 | Password verification | A delegating encoder receives seeded passwords prefixed with `{noop}` | Fictional demo credentials are plain text; this does not provide password hashing |
 | Endpoint permission | `/api/memorandums/**` requires the exact `MEMORANDUM_PREPARER` authority; other requests require authentication | Successful login alone does not grant memorandum preparation access |
-| Work selection | The security context supplies the user's email; a parameterized query filters requested work by the assigned paralegal/requestor email | The request body cannot supply another staff identity; this is the demo's assignment convention |
+| Work selection | Batch selection derives email from the security context and filters `REQUESTED` work by assigned paralegal/requestor; single-intake selection uses a parameterized A-Number query | Both require `MEMORANDUM_PREPARER`; the single-intake lookup does not restrict results to the caller's assignments |
 | Session management | `SessionCreationPolicy.STATELESS` | Authentication does not create a server-side login session; callers supply credentials on requests |
 | CORS | Credentialed browser requests from HTTP/HTTPS `localhost` origins on any port; POST and an explicit header list on memorandum routes | Illustrates a separate local GUI; it is an origin policy, not a network binding or caller-IP restriction |
 | CSRF | Disabled globally in the security filter chain | Deliberate simplification for direct Postman POST requests without a CSRF-token exchange |
@@ -288,9 +311,15 @@ sequenceDiagram
         Filter-->>Caller: 403 Forbidden
     else Authenticated with MEMORANDUM_PREPARER
         Filter->>Work: Continue through controller and processing service
-        Work->>Work: Read identity from security context
-        Work->>Cases: Find requested work for current staff email
-        Cases-->>Work: Matching requestor assignments
+        alt Batch endpoint
+            Work->>Work: Read identity from security context
+            Work->>Cases: Find REQUESTED work for current staff email
+            Cases-->>Work: Matching requestor assignments
+        else A-Number endpoint
+            Work->>Cases: Find one memorandum by A-Number
+            Cases-->>Work: CaseDetails or not-found exception
+            Note over Work,Cases: No current-staff assignment filter on this lookup
+        end
         Note over Work,Cases: Preparation follows the selected work
     end
 ```
@@ -307,15 +336,25 @@ Before deployment, replace seeded plain-text credentials with a suitable identit
 classDiagram
     class MemorandumController {
         +prepare() MemorandumPreparationResponse
+        +prepare(String aNumber) MemorandumPreparationResponse
+        +handleInvalidANumber(ConstraintViolationException) ResponseEntity
+        +handleIntakeNotFound(EmptyResultDataAccessException) ResponseEntity
     }
     class MemorandumProcessingService {
         +prepareForCurrentStaff() MemorandumPreparationResponse
+        +prepareForParticularIntake(String a_number) MemorandumPreparationResponse
     }
     class MemorandumWorkService {
         +findRequestedForCurrentStaff() List
+        +findByA_Number(String a_number) CaseDetails
     }
-    class CaseDetailsService
-    class CaseDetailsRepository
+    class CaseDetailsService {
+        +findCaseByA_Number(String a_number) CaseDetails
+    }
+    class CaseDetailsRepository {
+        +findRequestedForStaff(String staffEmail) List
+        +findByANumber(String a_number) CaseDetails
+    }
     class MemorandumPreparationService {
         +prepare(CaseDetails) void
     }
@@ -350,11 +389,11 @@ classDiagram
     MemorandumPreparationService --> MemorandumCompletionRepository
 ```
 
-Work selection is separated from preparation. The preparation service accepts selected `CaseDetails` and coordinates the stages; it does not establish the caller's identity or repeat authorization rules. Prompt templates live in `src/main/resources/prompts/`.
+Work selection is separated from preparation. The preparation service accepts selected `CaseDetails` and coordinates the stages; it does not establish the caller's identity or repeat authorization rules. The single-intake path delegates through `findByA_Number()` and `findCaseByA_Number()` to `findByANumber()`. That repository method uses the same joins and `mapCaseDetails()` as batch retrieval but filters by `i.a_number = ?` without restricting memorandum status. `queryForObject()` raises `EmptyResultDataAccessException` for no match; intermediate services let it propagate to the controller handler. Both queries select `m.filename` and map it to `CaseDetails.memorandumFilename`. Prompt templates live in `src/main/resources/prompts/`.
 
 ### 2.4 Relational model
 
-The diagram below describes the Java SQL schema. The notebook fixture schema has the same table definitions and constraints, but the databases are separate. Attributes shown are selected fields from the actual SQL schema. Sensitive fields exist in the fictional database but are not necessary in this diagram.
+The diagram below describes the Java SQL schema. The notebook has a separate fixture database with the same four-table relationship pattern, but today's Java A-Number column and uppercase status constraints have not been applied to that independent fixture schema. Attributes shown are selected fields from the Java SQL schema. Sensitive fields exist in the fictional database but are not necessary in this diagram.
 
 ```mermaid
 erDiagram
@@ -376,6 +415,7 @@ erDiagram
     }
     active_intakes {
         TEXT intake_id PK
+        TEXT a_number UK
         TEXT contact_id FK
         TEXT assigned_paralegal_id FK
         TEXT assigned_lawclerk_id FK
@@ -394,11 +434,15 @@ erDiagram
 
 In the demo terminology, the assigned paralegal is the requestor whose email controls work selection; the assigned law clerk appears as preparer metadata. `MEMORANDUM_PREPARER` is an authorization value, not a job title. The current seed data grants that authority to Riley and Jordan, while only Riley is the requestor assigned to the two seeded intakes.
 
-Each intake requires a client and two staff assignments. A unique `intake_id` in `research_memorandums` permits at most one memorandum row per intake. Status is constrained to `requested` or `completed` when non-null. Document lists remain delimited text fields rather than normalized document tables.
+Each intake requires a client and two staff assignments. A unique `intake_id` in `research_memorandums` permits at most one memorandum row per intake. The new `active_intakes.a_number` is `TEXT NOT NULL UNIQUE`, with a SQLite `GLOB` check enforcing exactly `A123-456-789` format. It preserves existing intake IDs and document naming. Fictional fixtures map `I-204` to `A123-456-789` and `I-205` to `A987-654-321`.
+
+`MemorandumStatus` defines `NULL`, `REQUESTED`, and `COMPLETED`. `CaseDetails.memorandumStatus` and `MemorandumPreparationResult.status` use the enum. SQL permits uppercase `REQUESTED`, uppercase `COMPLETED`, or SQL NULL; the mapper represents SQL NULL as `MemorandumStatus.NULL`, not the literal database string `"NULL"`. A NULL-state memorandum is excluded from batch selection and is not prepared by the particular-intake method. Document lists remain delimited text fields rather than normalized document tables.
 
 SQLite is seeded from `schema.sql` and `data.sql` at startup. A single pooled physical connection preserves the in-memory database for the application lifetime. Restarting resets database state but does not remove output PDFs.
 
 ### 2.5 End-to-end sequence
+
+The batch path processes each selected requested memorandum sequentially:
 
 ```mermaid
 sequenceDiagram
@@ -431,7 +475,7 @@ sequenceDiagram
         AI-->>Prep: Memorandum draft JSON
         Prep->>Prep: Validate draft and render PDF
         Prep->>Files: Save uniquely named PDF
-        Prep->>DB: Conditional requested-to-completed update
+        Prep->>DB: Conditional REQUESTED-to-COMPLETED update
         alt Completion update fails
             Prep->>Files: Attempt removal of newly saved PDF
             Prep-->>API: Propagate failure
@@ -444,10 +488,54 @@ sequenceDiagram
 
 The controller delegates the loop to `MemorandumProcessingService`; the sequence groups those entry-point interactions to keep external processing visible. On failure, the successful-summary path is not taken. Earlier completed memorandums are not rolled back if a later one fails.
 
+The particular-intake endpoint shares the preparation pipeline but selects one record and skips regeneration when already completed:
+
+```mermaid
+sequenceDiagram
+    actor Staff
+    participant API as MemorandumController
+    participant Process as MemorandumProcessingService
+    participant Work as Work and case-detail services
+    participant DB as SQLite
+    participant Prep as MemorandumPreparationService
+    Staff->>API: POST /api/memorandums/prepare/{A-Number}
+    API->>Process: prepareForParticularIntake(a_number)
+    Note over API,Process: Authentication, authority, and method validation apply
+    alt Invalid format
+        Process-->>API: ConstraintViolationException
+        API-->>Staff: 400 with format message
+    else Valid format
+        Process->>Work: findByA_Number(a_number)
+        Work->>DB: Query memorandum by unique A-Number
+        alt No matching memorandum
+            DB-->>Work: No rows
+            Work-->>API: EmptyResultDataAccessException propagates
+            API-->>Staff: 404 with record-not-found message
+        else Matching record
+            DB-->>Work: CaseDetails including status and filename
+            Work-->>Process: CaseDetails
+            alt NULL state
+                Process-->>API: IllegalStateException propagates
+            else REQUESTED or COMPLETED
+                opt REQUESTED requires preparation
+                    Process->>Prep: prepare(details)
+                    Note over Prep,DB: AI stages, PDF save, then COMPLETED and filename update
+                    Prep-->>Process: Success with filename set on CaseDetails
+                end
+                Note over Process: Already COMPLETED reuses stored filename
+                Process-->>API: One COMPLETED result including filename
+                API-->>Staff: JSON completion summary
+            end
+        end
+    end
+```
+
 > [!NOTE]
 > The application validates response structure and references in Java and uses AI to assess research evidence before drafting. A separate AI review of the completed memorandum could provide an additional consistency check. Legal authorities, factual support, and conclusions would still require verification and attorney review.
 
 ### 2.6 Evidence contracts and validation
+
+`IntakeInput.a_number`, its constructor argument, and `getA_number()` / `setA_number()` carry the stored A-Number. `MemorandumProcessingService` is annotated `@Validated`; `prepareForParticularIntake()` applies `@NotBlank` and `@Pattern(regexp = "A[0-9]{3}-[0-9]{3}-[0-9]{3}")` to its argument. The constraints execute through the Spring-managed service before lookup. There is no A-Number validation annotation on the `IntakeInput` field itself. The database independently enforces required value, format, and uniqueness. These checks validate syntax, not government issuance or real-world identity.
 
 `CaseInput` combines case details, extracted documents, and missing filenames. Documents carry source identifiers and page records. `ResearchPlan` contains topics, questions, queries, and source-attributed facts. CourtListener result models retain retrieved lead information; evidence-assessment models relate research questions to those results. `MemorandumDraft` supplies structured content to the PDF renderer.
 
@@ -492,13 +580,33 @@ The OpenAI configuration sets `spring.ai.openai.timeout=120s` and `spring.ai.ope
 
 ### 2.7 Completion, observability, and deployment tradeoffs
 
-The output PDF is saved before the database update. Completion uses memorandum ID, intake ID, and `requested` status as conditions. If that update fails, preparation attempts to remove the newly written file and propagates the failure, preserving cleanup failures as suppressed exceptions. Filesystem and database writes are not one atomic transaction; process crashes can still leave orphan files.
+The output PDF is saved before the database update. Completion uses memorandum ID, intake ID, and `REQUESTED` status as conditions, setting status to `COMPLETED` and saving the filename in the same SQL update. If that update fails, preparation attempts to remove the newly written file and propagates the failure, preserving cleanup failures as suppressed exceptions. Filesystem and database writes are not one atomic transaction; process crashes can still leave orphan files.
+
+After completion succeeds, `MemorandumPreparationService.prepare()` sets the saved filename on the in-memory `CaseDetails`. Both processing methods include it in the response, and previously completed records obtain it from repository mapping. `MemorandumPdfService.render()` prints `A-Number: <value>` immediately below the title and before the client name, using intake data directly rather than asking the AI to generate the identifier.
+
+There is no `PROCESSING` state or atomic claim before research starts. Overlapping requests may select the same `REQUESTED` memorandum and duplicate expensive work; the conditional completion update detects the later conflict only at the end. Completion is implemented, but this concurrency limitation remains intentionally unchanged.
 
 SLF4J application logging uses Logback to write to the console and `logs/researchmemorandum.log`, with 10 MB rolling files, seven days of history, and a 70 MB total archive cap. OpenAI prompt text and raw response JSON are logged separately for fictional-demo inspection. Shared external HTTP logging records bounded, sanitized transport metadata without bodies or credentials. Production handling would need an approved sensitive-data policy.
 
 Synchronous processing keeps the demonstration easy to follow. A deployed service should use asynchronous jobs, persistent status, controlled retries, concurrency limits, and result retrieval. Those capabilities are proposals, not present endpoints. A persistent database and durable document storage would also be needed. The demo's plain-text seeded passwords and disabled CSRF protection are not suitable production defaults.
 
-Tests cover authentication/authorization, repositories, case input, AI stages with mocked responses, research processing, and file/completion behavior.
+### 2.8 Test coverage
+
+Tests cover authentication/authorization, repositories, case input, AI stages with mocked responses, research processing, and file/completion behavior. The A-Number additions explicitly distinguish format validation from database lookup and constraint enforcement:
+
+| Test class | Relevant tests and assertions |
+| --- | --- |
+| `MemorandumWorkServiceTest` | `processingRejectsInvalidANumberBeforeLookup` exercises the Spring-managed processing service with null, empty, whitespace, bad prefixes, lowercase, missing hyphens, wrong digit counts, non-digits, surrounding spaces, and a trailing newline. It expects `ConstraintViolationException` and no lookup or preparation. `processingAcceptsValidANumberThroughSpringValidation` accepts typical, all-zero, and all-nine digit groups. `authorizedStaffCanFindCaseByANumber` verifies work-service delegation. |
+| `CaseDetailsRepositoryTest` | `databaseRejectsInvalidANumberOnInsertAndUpdate`, `databaseAcceptsValidANumberOnInsertAndUpdate`, and `databaseRejectsDuplicateANumber` exercise actual SQLite constraints. `findsSingleCaseByANumber`, `findsCompletedCaseByANumber`, and `throwsWhenValidANumberDoesNotExist` verify lookup. `findsNoCaseForMalformedANumber` checks no match, not format validation; `mapsSqlNullToNullMemorandumStatus` verifies enum mapping. |
+| `SecurityIntegrationTest` | `validANumberProcessesOnlyMatchingIntakeAndReturnsSavedFilename` checks HTTP 200, one correct result, the filename, the database completion update, and that another intake remains requested. `invalidANumberReturnsClearBadRequestWithoutPath` checks HTTP 400 and the exact format message for four malformed values. `unknownANumberReturnsClearNotFoundWithoutPath` checks HTTP 404 for a correctly formatted but absent number. Both error tests exclude `path` and `timestamp`. |
+| `MemorandumPdfServiceTest` | `rendersSectionsUnicodeLongLinksAndPageNumbers` extracts the actual first-page PDF text and asserts `A-Number: A123-456-789` appears before `Client: Mateo Santos`. |
+| `MemorandumProcessingServiceTest` | `requestedIntakeReturnsCompletedAfterPreparation` and `completedIntakeReturnsCompletedWithoutPreparingAgain` check `COMPLETED` results and filenames for both paths, including skipped regeneration. Batch assertions also use the enum. |
+| `CaseDetailsServiceTest` and model tests | `passesThroughCaseLookupByANumber` verifies delegation; `IntakeInputTest.preservesDatabaseFieldsThroughJsonRoundTrip` and updated `CaseInputTest` fixtures verify the A-Number survives JSON conversion. |
+| Preparation and completion tests | `MemorandumPreparationServiceTest` checks filename exposure only after successful completion and file cleanup on failure. `MemorandumPreparationIntegrationTest` compares returned filenames with completed database records and generated PDFs. `MemorandumCompletionRepositoryTest` explicitly verifies the stored `COMPLETED` value and filename. |
+
+Repository and HTTP tests use the in-memory fixtures; service-validation tests invoke Spring proxies so validation is actually active. HTTP tests mock the external AI/rendering/output dependencies. PDF tests render locally with PDFBox. SQLite constraint errors currently surface through JDBC as `UncategorizedSQLException`, and database assertions require the `SQLITE_CONSTRAINT` marker. No tests establish that an A-Number is genuinely issued or that generated legal content is correct.
+
+The full suite passed on December 5, 2026 after the coverage expansion: **205 tests, zero failures, zero errors, zero skipped**. Run `mvn test` from `project/spring-boot-work/legal-research/`. This documentation update does not rerun tests.
 
 ## 3. Python / Jupyter: Memorandum review
 
@@ -537,7 +645,7 @@ flowchart LR
     Reviews --> PDF[fpdf2 review PDFs in output]
 ```
 
-The local database uses the four-table ER model in Section 2.4. The query starts from `research_memorandums` and uses left joins to intake, client, and two staff aliases, preserving memorandum rows when a join does not match. It excludes passwords and client SSNs from the selected fields. The database connection uses SQLite read-only URI mode and closes in `finally`.
+The local database uses the four-table relationship pattern in Section 2.4, with its own unchanged fixture columns and status values; the Java-only A-Number field and uppercase status constraints are not automatically shared. The query starts from `research_memorandums` and uses left joins to intake, client, and two staff aliases, preserving memorandum rows when a join does not match. It excludes passwords and client SSNs from the selected fields. The database connection uses SQLite read-only URI mode and closes in `finally`.
 
 This is a separate fixture database, not a connection to the Java process's in-memory SQLite database. Memorandum filenames in the notebook database must match PDFs supplied in the notebook's `resources/docs` folder. Any transfer of Java outputs and corresponding fixture updates is manual.
 
@@ -635,7 +743,7 @@ An AI-generated review is another aid for human inspection, not independent lega
 | Demonstration | Implemented behavior | Boundary |
 | --- | --- | --- |
 | n8n | Review rejection follows explicit routes; malformed records, unreadable files, model failures, and parse errors can interrupt execution | No general recovery workflow or durable assignment-state update; reruns can overwrite named outputs |
-| Java | Exceptions propagate; a failed completion update triggers attempted cleanup of its newly saved PDF | Earlier completed work remains; cleanup can fail, crashes can leave orphan files, and concurrent requests do not reserve work before processing |
+| Java | Invalid A-Number validation maps to HTTP 400; missing lookup rows map to HTTP 404. Other exceptions propagate; a failed completion update triggers attempted cleanup of its newly saved PDF | Earlier completed work remains; cleanup can fail, crashes can leave orphan files, and concurrent requests do not reserve work before processing |
 | Python notebook | Missing files, missing dictionary entries, incomplete responses, and parse/export failures raise exceptions | Staff must inspect the failure and rerun appropriate cells; shared kernel variables can retain earlier results |
 
 Across the demos, intake and document material included in prompts is transmitted to OpenAI. The Java application sends generated research queries to CourtListener. A read-only notebook database prevents database writes through that connection; it does not keep selected content local. Local artifacts and logs also require appropriate handling. Error handling and retries are simplified for demonstration purposes; none of the demos implements a complete operational recovery system.
